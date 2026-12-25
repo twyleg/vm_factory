@@ -61,6 +61,12 @@ The following example uses the name ``development``. See
        └── development/
            ├── images/
            │   └── development.qcow2
+           ├── snapshots/
+           │   └── <vm-uuid>/
+           │       └── pristine/
+           │           ├── metadata.json
+           │           ├── disk.qcow2
+           │           └── nvram.img
            └── state/
                ├── vm.lock
                ├── vm.json
@@ -94,6 +100,11 @@ The following example uses the name ``development``. See
 ``shares/``
    Private per-export JSON records keyed by the SHA256 of the canonical
    host path and XML definitions for hotplug. See :ref:`sharing`.
+
+``snapshots/<vm-uuid>/``
+   Private local snapshot image pairs and metadata, scoped to a VM incarnation.
+   A temporary ``.operation.json`` and ``.rollback/`` retain transaction and
+   recovery data until commit or rollback completes. See :ref:`snapshots`.
 
 ``vm.lock``, ``network.lock``, ``iso/download.lock``
    File locks for VM mutation, network initialization and ISO caching

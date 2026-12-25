@@ -2,7 +2,7 @@ API
 ===
 
 .. autoclass:: vm_factory.VirtualMachine
-   :members: create, start, wait_ready, status, ip, shutdown, destroy, execute, ssh, attach_share, share_status, detach_share
+   :members: create, start, wait_ready, status, ip, shutdown, destroy, execute, ssh, attach_share, share_status, detach_share, create_snapshot, list_snapshots, restore_snapshot, delete_snapshot, recover_snapshots
    :undoc-members:
 
 .. autoclass:: vm_factory.Runner
@@ -10,5 +10,5 @@ API
    :undoc-members:
 
 .. automodule:: vm_factory
-   :members: VirtualMachineConfig, VMStatus, ExecutionResult, ShareStatus, OwnershipError, GuestUnavailableError, ProvisioningError, CommandError
+   :members: VirtualMachineConfig, VMStatus, ExecutionResult, ShareStatus, Snapshot, SnapshotError, OwnershipError, GuestUnavailableError, ProvisioningError, CommandError
    :imported-members:

@@ -19,7 +19,9 @@ def confirm(message: str, yes: bool) -> None:
 
 
 def print_status(status: VMStatus) -> None:
-    print(f"VM: {status.name}\nState: {status.state}\nIP: {status.ip or 'unavailable'}\nGuest user: {status.guest_user}\nData: {status.data_dir}")
+    print(
+        f"VM: {status.name}\nState: {status.state}\nIP: {status.ip or 'unavailable'}\nGuest user: {status.guest_user}\nData: {status.data_dir}\nSnapshots: {status.snapshot_count}"
+    )
 
 
 class Application(SubcommandApplication):
@@ -52,13 +54,15 @@ class Application(SubcommandApplication):
             create.add_argument(f"--{option}", type=int)
         create.add_argument("--guest-package", dest="guest_packages", action="append", help="Additional guest package (repeatable)")
         create.add_argument("--post-install-script", type=Path)
-        create.add_argument("--replace", action="store_true", help="Destroy and replace an owned VM")
+        create.add_argument("--replace", action="store_true", help="Destroy and replace an owned VM, including snapshots")
         create.add_argument("--yes", "-y", action="store_true", help="Confirm replacement")
         create.add_argument("--install-host-packages", action="store_true", help="Explicitly install Arch host packages using pacman")
         self.register("status", "Show VM status and IP", self.status)
         self.register("start", "Boot a VM and restore its shares", self.start_vm)
-        self.register("shutdown", "Request graceful shutdown", self.shutdown)
-        destroy = self.register("destroy", "Destroy an owned VM and disk", self.destroy)
+        shutdown = self.register("shutdown", "Request graceful shutdown", self.shutdown)
+        shutdown.add_argument("--wait", action="store_true", help="Wait for confirmed power-off")
+        shutdown.add_argument("--timeout", type=float, default=120, help="Shutdown wait timeout in seconds")
+        destroy = self.register("destroy", "Destroy an owned VM, disk and snapshots", self.destroy)
         destroy.add_argument("--yes", "-y", action="store_true", help="Confirm destruction")
         ssh = self.register("ssh", "Open a guest shell or run a command", self.ssh)
         ssh.add_argument("command", nargs=argparse.REMAINDER, help="Remote command following --")
@@ -70,6 +74,19 @@ class Application(SubcommandApplication):
         self.register("share status", "Show tracked shares and mount status", self.share_status)
         detach = self.register("share detach", "Detach a share by alias or host path", self.detach)
         detach.add_argument("selector")
+        snapshot = self.root_command.add_subcommand("snapshot", help="Manage offline VM snapshots")
+        self.add_options(snapshot.parser)
+        save = self.register("snapshot create", "Create an offline snapshot", self.snapshot_create)
+        save.add_argument("snapshot_name")
+        save.add_argument("--description")
+        self.register("snapshot list", "List snapshots in creation order", self.snapshot_list)
+        restore = self.register("snapshot restore", "Restore an offline snapshot", self.snapshot_restore)
+        restore.add_argument("snapshot_name")
+        restore.add_argument("--yes", "-y", action="store_true", help="Confirm restore")
+        delete = self.register("snapshot delete", "Delete an offline snapshot", self.snapshot_delete)
+        delete.add_argument("snapshot_name")
+        delete.add_argument("--yes", "-y", action="store_true", help="Confirm deletion")
+        self.register("snapshot recover", "Recover an interrupted snapshot operation", self.snapshot_recover)
 
     def vm(self, args: argparse.Namespace) -> VirtualMachine:
         config = VirtualMachineConfig(
@@ -90,7 +107,7 @@ class Application(SubcommandApplication):
     def create(self, args: argparse.Namespace) -> int:
         vm = self.vm(args)
         if args.replace:
-            confirm(f"Replace VM '{args.name}' and delete its disk?", args.yes)
+            confirm(f"Replace VM '{args.name}' and delete its disk and snapshots?", args.yes)
         print_status(vm.create(replace=args.replace, install_host_packages=args.install_host_packages))
         return 0
 
@@ -103,13 +120,13 @@ class Application(SubcommandApplication):
         return 0
 
     def shutdown(self, args: argparse.Namespace) -> int:
-        self.vm(args).shutdown()
-        print("Graceful shutdown requested.")
+        self.vm(args).shutdown(wait=args.wait, timeout=args.timeout)
+        print("VM shut off." if args.wait else "Graceful shutdown requested.")
         return 0
 
     def destroy(self, args: argparse.Namespace) -> int:
         vm = self.vm(args)
-        confirm(f"Destroy VM '{args.name}' and delete its disk?", args.yes)
+        confirm(f"Destroy VM '{args.name}' and delete its disk and snapshots?", args.yes)
         vm.destroy()
         print("VM destroyed.")
         return 0
@@ -136,6 +153,40 @@ class Application(SubcommandApplication):
             pending = " (detach pending)" if share.pending_detach else ""
             host = "available" if share.host_available else "unavailable"
             print(f"{share.alias}: {share.host_path} ({host}) -> {share.guest_path} ({share.guest_state}){pending}")
+        return 0
+
+    def snapshot_create(self, args: argparse.Namespace) -> int:
+        snapshot = self.vm(args).create_snapshot(args.snapshot_name, description=args.description)
+        print(f"Created snapshot '{snapshot.name}'.")
+        return 0
+
+    def snapshot_list(self, args: argparse.Namespace) -> int:
+        snapshots = self.vm(args).list_snapshots()
+        print(f"{'NAME':<24} {'CREATED (UTC)':<22} {'SIZE (MiB)':>12}  DESCRIPTION")
+        for snapshot in snapshots:
+            created = snapshot.created_at.strftime("%Y-%m-%d %H:%M:%S")
+            size = f"{snapshot.size_bytes / 1024**2:.1f}" if snapshot.size_bytes is not None else "unknown"
+            print(f"{snapshot.name:<24} {created:<22} {size:>12}  {snapshot.description or ''}")
+        return 0
+
+    def snapshot_restore(self, args: argparse.Namespace) -> int:
+        confirm(
+            f"Restore snapshot '{args.snapshot_name}' of VM '{args.name}'?\nAll changes to the guest disk and writable firmware since this snapshot was created will be lost.\nContinue?",
+            args.yes,
+        )
+        self.vm(args).restore_snapshot(args.snapshot_name)
+        print("Snapshot restored.")
+        return 0
+
+    def snapshot_delete(self, args: argparse.Namespace) -> int:
+        confirm(f"Delete snapshot '{args.snapshot_name}' of VM '{args.name}'?", args.yes)
+        self.vm(args).delete_snapshot(args.snapshot_name)
+        print("Snapshot deleted.")
+        return 0
+
+    def snapshot_recover(self, args: argparse.Namespace) -> int:
+        self.vm(args).recover_snapshots()
+        print("Snapshot recovery complete.")
         return 0
 
     def start(self, argv: list[str] | None = None) -> int:

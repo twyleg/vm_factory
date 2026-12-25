@@ -9,7 +9,7 @@ Xubuntu guest through SSH. The CLI and Python callers share the same
 .. activity-diagram:: architecture
 
    Application dispatches commands to VirtualMachine. The VM loads Settings
-   and delegates installation and sharing to Provisioner and Shares. Runner
+   and delegates installation, sharing and snapshots to Provisioner, Shares and Snapshots. Runner
    launches host processes. Libvirt manages the guest and its devices; SSH
    executes commands and helpers inside the guest.
 
@@ -35,6 +35,10 @@ Host components
   reported. File locks serialize mutations of one VM.
 * :source:`vm_factory.shares.Shares` tracks individual exports and reconciles
   live devices with guest mounts. See :ref:`sharing`.
+
+* :source:`vm_factory.snapshots.Snapshots` manages offline copies of the guest
+  disk and writable UEFI firmware, and persists recovery state under the VM
+  lock. See :ref:`snapshots`.
 
 Guest components
 ----------------

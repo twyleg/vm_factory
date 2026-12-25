@@ -9,14 +9,14 @@ operations as Python callers.
 .. code-block:: console
 
    $ vm_factory status development
-   $ vm_factory shutdown development
+   $ vm_factory shutdown development --wait --timeout 120
    $ vm_factory start development
 
 .. activity-diagram:: lifecycle
 
    Start validates ownership, boots a shut-off domain if necessary, waits for
-   readiness and restores shares. Status observes the domain and optional IP.
-   Shutdown requests a graceful stop and returns.
+   readiness and restores shares. Status observes the domain, optional IP and snapshot count.
+   Shutdown optionally waits for power-off.
 
 Start
 -----
@@ -37,12 +37,16 @@ Status and shutdown
 libvirt queries. No domain yields state ``undefined``. A running domain
 triggers IP discovery, and an unavailable IP alone yields ``None``.
 Ownership conflicts or failed checked queries propagate to the caller.
-Status observes without taking the mutation lock.
+Status observes the domain and published snapshot directories without taking
+the mutation lock. Explicit snapshot listing validates metadata under the lock.
+An incomplete snapshot transaction blocks lifecycle operations until recovery.
 
 :meth:`vm_factory.VirtualMachine.shutdown` takes the lock and validates
 the domain, then issues ``virsh shutdown`` unless already shut off. This
-requests graceful shutdown; use status to confirm ``shut off`` before
-starting again. The VM disk, credentials and share records persist across
+requests graceful shutdown and returns by default. With ``wait=True`` or
+``--wait``, the same lock covers a bounded poll of ``domstate`` until
+``shut off``. The timeout defaults to 120 seconds and raises
+:class:`vm_factory.GuestUnavailableError` without forcing power-off. The VM disk, credentials and share records persist across
 shutdown and restart. Share devices are live attachments and are restored
 by VM Factory after restart.
 
@@ -52,4 +56,4 @@ Tests
 :source:`Public lifecycle sequence <tests.test_vm.test_public_lifecycle_and_ssh_argument_boundaries>`
 and :source:`Shares across restart <tests.test_vm.test_multiple_shares_spaces_restart_and_host_data_survival>`.
 
-See :ref:`configuration`, :ref:`sharing` and :ref:`destruction`.
+See :ref:`configuration`, :ref:`sharing`, :ref:`destruction` and :ref:`snapshots`.

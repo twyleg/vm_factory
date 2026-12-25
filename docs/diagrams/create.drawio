@@ -64,7 +64,7 @@
             <mxGeometry as="geometry" x="80" y="700" width="320" height="60" />
           </mxCell>
         </UserObject>
-        <UserObject id="owned" label="Check domain, identity and disk&#10;VirtualMachine.owned_domain()" link="https://source.invalid/vm_factory.vm.VirtualMachine.owned_domain">
+        <UserObject id="owned" label="Validate ownership; check journal&#10;VirtualMachine.owned_domain()" link="https://source.invalid/vm_factory.vm.VirtualMachine.owned_domain">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="80" y="790" width="320" height="60" />
           </mxCell>
@@ -86,7 +86,7 @@
         <mxCell id="identity" value="Prior identity?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="120" y="1090" width="240" height="85" />
         </mxCell>
-        <UserObject id="destroy" label="Destroy owned VM&#10;VirtualMachine._destroy_locked()" link="https://source.invalid/vm_factory.vm.VirtualMachine._destroy_locked">
+        <UserObject id="destroy" label="Destroy owned VM and snapshots&#10;VirtualMachine._destroy_locked()" link="https://source.invalid/vm_factory.vm.VirtualMachine._destroy_locked">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="450" y="1100" width="300" height="60" />
           </mxCell>

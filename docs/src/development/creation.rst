@@ -44,7 +44,9 @@ Preparing and installing
 ISO discovery chooses the highest matching Xubuntu Minimal amd64 release
 and verifies SHA256SUMS even for a cached ISO. Download is serialized by
 the ISO cache lock, verified in a temporary file and then renamed into place.
-This happens before destroying a previous owned VM.
+This happens before destroying a previous owned VM. Explicit replacement
+removes that VM’s owned snapshots through the destruction workflow. A pending
+snapshot transaction must be recovered first.
 
 The new :source:`vm_factory.settings.Identity` is saved before disk
 reservation. The disk is exclusively created, its device and inode recorded,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import math
 import shlex
 import stat
 import subprocess
@@ -15,6 +16,7 @@ from typing import Unpack
 
 from vm_factory.settings import Identity, OwnershipError, Settings, VirtualMachineConfig
 from vm_factory.shares import ShareStatus
+from vm_factory.snapshots import Snapshot, Snapshots
 from vm_factory.system import CommandArg, Runner, TextRunOptions, file_lock
 
 GUEST_DIR = Path(__file__).parent / "guest"
@@ -31,6 +33,7 @@ class VMStatus:
     ip: str | None
     guest_user: str
     data_dir: Path
+    snapshot_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -56,11 +59,13 @@ class VirtualMachine:
             raise OwnershipError("VM configuration conflicts with the persisted identity")
         return identity
 
-    def owned_domain(self, *, timeout: float = 30, readonly: bool = True) -> str | None:
+    def owned_domain(self, *, timeout: float = 30, readonly: bool = True, allow_snapshot_recovery: bool = False) -> str | None:
         """Distinguish a missing domain from a libvirt failure or ownership conflict."""
         settings = self.settings
         deadline = time.monotonic() + timeout
         identity = self.identity()
+        if not allow_snapshot_recovery:
+            Snapshots(self).ensure_no_operation(identity)
         names = self.virsh("list", "--all", "--name", readonly=readonly, capture=True, timeout=timeout).stdout.splitlines()
         if settings.name not in names:
             if identity:
@@ -210,13 +215,41 @@ class VirtualMachine:
                 raise RuntimeError(f"Cannot start VM in state '{state}'")
             ip = self.wait_ready()
             Shares(self).restore(domain)
-            return VMStatus(self.settings.name, "running", ip, self.settings.guest_user, self.settings.vm_dir)
+            return self._status("running", ip)
 
-    def shutdown(self) -> None:
+    def shutdown(self, *, wait: bool = False, timeout: float = 120) -> None:
+        """Request a graceful shutdown, optionally waiting for confirmed power-off."""
+        if wait and (not math.isfinite(timeout) or timeout <= 0):
+            raise ValueError("Shutdown timeout must be positive")
         with file_lock(self.settings.lock_path):
-            domain = self.require_domain(readonly=False)
-            if self.virsh("domstate", domain, readonly=True, capture=True).stdout.strip() != "shut off":
-                self.virsh("shutdown", domain, capture=True)
+            deadline = time.monotonic() + timeout
+
+            def remaining() -> float:
+                return max(0.001, deadline - time.monotonic()) if wait else 30
+
+            try:
+                domain = self.require_domain(readonly=False, timeout=remaining())
+                state = self.virsh("domstate", domain, readonly=True, capture=True, timeout=remaining()).stdout.strip()
+                if state == "shut off":
+                    return
+                self.virsh("shutdown", domain, capture=True, timeout=remaining())
+                if not wait:
+                    return
+                while time.monotonic() < deadline:
+                    state = self.virsh("domstate", domain, readonly=True, capture=True, timeout=remaining()).stdout.strip()
+                    if state == "shut off":
+                        return
+                    time.sleep(min(1, remaining()))
+            except subprocess.TimeoutExpired as exc:
+                if not wait:
+                    raise
+                raise GuestUnavailableError(f"VM '{self.settings.name}' did not shut down within {timeout} seconds") from exc
+            raise GuestUnavailableError(f"VM '{self.settings.name}' did not shut down within {timeout} seconds")
+
+    def _status(self, state: str, ip: str | None) -> VMStatus:
+        identity = self.identity()
+        count = Snapshots(self).count(identity) if identity else 0
+        return VMStatus(self.settings.name, state, ip, self.settings.guest_user, self.settings.vm_dir, count)
 
     def status(self) -> VMStatus:
         domain = self.owned_domain()
@@ -229,7 +262,27 @@ class VirtualMachine:
                     ip = self._ip(domain)
                 except GuestUnavailableError:
                     pass
-        return VMStatus(self.settings.name, state, ip, self.settings.guest_user, self.settings.vm_dir)
+        return self._status(state, ip)
+
+    def create_snapshot(self, name: str, *, description: str | None = None) -> Snapshot:
+        """Save the disk and writable firmware of a fully shut-off VM."""
+        return Snapshots(self).create(name, description=description)
+
+    def list_snapshots(self) -> list[Snapshot]:
+        """List available recovery points in chronological order."""
+        return Snapshots(self).list_snapshots()
+
+    def restore_snapshot(self, name: str) -> None:
+        """Restore an offline recovery point, preserving the snapshot itself."""
+        Snapshots(self).restore(name)
+
+    def delete_snapshot(self, name: str) -> None:
+        """Delete an offline recovery point, preserving the VM and other snapshots."""
+        Snapshots(self).delete(name)
+
+    def recover_snapshots(self) -> None:
+        """Recover an interrupted snapshot operation before using the VM again."""
+        Snapshots(self).recover()
 
     def _destroy_locked(self) -> None:
         from vm_factory.shares import Shares
@@ -258,11 +311,12 @@ class VirtualMachine:
                         raise OwnershipError("Another domain references the VM disk")
             if self.check_disk(identity):
                 self.runner.run("sudo", "rm", "--", self.settings.disk_path, capture=True)
+        Snapshots(self).cleanup(identity)
         self.settings.known_hosts.unlink(missing_ok=True)
         self.settings.identity_path.unlink()
 
     def destroy(self) -> None:
-        """Remove the owned domain, disk and share records, preserving host directories."""
+        """Remove the owned domain, disk, snapshots and share records, preserving host directories."""
         with file_lock(self.settings.lock_path):
             self._destroy_locked()
 

@@ -26,3 +26,40 @@ Use the Python API for scripted workflows:
 
 .. literalinclude:: ../../examples/example.py
    :language: python
+
+
+Offline recovery points
+-----------------------
+
+Request a graceful shutdown with ``--wait`` (optionally ``--timeout 120``)
+then create a recovery point.
+
+.. code-block:: console
+
+   $ vm_factory shutdown development --wait
+   $ vm_factory snapshot create development pristine --description "Fresh installation"
+   $ vm_factory snapshot list development
+   $ vm_factory snapshot restore development pristine --yes
+   $ vm_factory start development
+   $ vm_factory shutdown development --wait
+   $ vm_factory snapshot delete development pristine --yes
+
+The Python equivalents are :meth:`vm_factory.VirtualMachine.create_snapshot`,
+:meth:`vm_factory.VirtualMachine.list_snapshots`,
+:meth:`vm_factory.VirtualMachine.restore_snapshot` and
+:meth:`vm_factory.VirtualMachine.delete_snapshot`. ``shutdown(wait=True)``
+waits for confirmed power-off. The default shutdown remains non-blocking.
+
+Each recovery point contains a standalone QCOW2 disk and writable UEFI
+firmware image. The guest must be fully shut off for creation, restoration
+and deletion. Listing works while running. Restore and delete ask for
+confirmation unless ``--yes`` is passed. Restoring preserves the VM UUID,
+snapshot and host share records. Shared host files survive restoration.
+Destroying or replacing a VM removes its snapshots.
+
+Allow space for each image copy and an extra rollback pair during restore.
+Snapshot data is kept private under the VM directory. Use independent backups
+for important data. If a snapshot operation is interrupted, resolve the
+reported cause and run ``vm_factory snapshot recover development`` before
+using the VM. See :ref:`snapshots` for supported configurations and recovery
+steps, and the README for the disposable-VM acceptance procedure.

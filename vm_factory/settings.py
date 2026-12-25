@@ -160,7 +160,7 @@ class Settings:
             values["guest_packages"] = tuple(packages)
         # Reopening an existing VM must use its recorded connection and account.
         directory = values["data_dir"] / "vms" / config.name
-        for path in (directory.parent, directory, directory / "state", directory / "images"):
+        for path in (directory.parent, directory, directory / "state", directory / "images", directory / "snapshots"):
             if path.is_symlink() or (path.exists() and not path.is_dir()):
                 raise OwnershipError(f"Invalid VM storage directory: {path}")
         identity = Identity.read(directory / "state" / "vm.json")
@@ -190,6 +190,10 @@ class Settings:
     @property
     def image_dir(self) -> Path:
         return self.vm_dir / "images"
+
+    @property
+    def snapshot_dir(self) -> Path:
+        return self.vm_dir / "snapshots"
 
     @property
     def identity_path(self) -> Path:
