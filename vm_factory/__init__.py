@@ -4,6 +4,7 @@
 from vm_factory import _version
 from vm_factory.settings import OwnershipError, VirtualMachineConfig
 from vm_factory.shares import ShareStatus
+from vm_factory.snapshots import Snapshot, SnapshotError
 from vm_factory.system import CommandError, Runner
 from vm_factory.vm import ExecutionResult, GuestUnavailableError, VirtualMachine, VMStatus
 from vm_factory.provision import ProvisioningError
@@ -16,6 +17,8 @@ __all__ = [
     "VMStatus",
     "ExecutionResult",
     "ShareStatus",
+    "Snapshot",
+    "SnapshotError",
     "OwnershipError",
     "GuestUnavailableError",
     "ProvisioningError",

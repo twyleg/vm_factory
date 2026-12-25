@@ -117,6 +117,22 @@
         <mxCell id="edge16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ssh" target="mounts">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
+        <UserObject id="snapshots" label="Offline snapshot management&#10;Snapshots" link="https://source.invalid/vm_factory.snapshots.Snapshots">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="1040" y="160" width="260" height="70" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="snapshot-files" label="Private images and metadata&#10;Snapshots._save_copy()" link="https://source.invalid/vm_factory.snapshots.Snapshots._save_copy">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="1040" y="290" width="260" height="70" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge17" value="snapshots" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;entryX=0;entryY=0.25;" edge="1" parent="1" source="api" target="snapshots">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="snapshots" target="snapshot-files">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -15,7 +15,7 @@ operation. Creation with replacement uses the same internal cleanup.
 
    VirtualMachine destroys only a proven owned domain and disk, checks for
    other disk references, removes share tracking after domain removal, and
-   clears the identity when cleanup completes.
+   removes snapshots of the owning UUID and clears the identity when cleanup completes.
 
 Safety checks
 -------------
@@ -40,7 +40,11 @@ ownership query must confirm absence. Only then does
 If the owned disk exists, all remaining domains are queried for references
 to the disk's resolved path. A reference aborts disk deletion, even after
 the original domain has been removed. The disk is checked again before
-``sudo rm -- DISK``. Finally known_hosts and the identity are removed.
+``sudo rm -- DISK``. Then :source:`vm_factory.snapshots.Snapshots.cleanup` validates and removes
+the snapshots for this UUID, including pending deletions. The identity is
+retained if this cleanup fails. An unresolved snapshot journal blocks
+destruction at the initial ownership check. Finally known_hosts and the
+identity are removed.
 
 Recovery and surviving files
 -----------------------------
@@ -51,7 +55,7 @@ clean up a disk when its original domain is already absent. If the disk
 was interrupted between exclusive reservation and identity save, its
 ownership cannot be proven and manual inspection is required.
 
-Successful destruction removes the domain, disk, share tracking files,
+Successful destruction removes the domain, disk, share tracking files, snapshots,
 ``known_hosts`` and ``vm.json``. The VM directory, key pair, console
 password, seed files and per-VM lock remain. Shared caches and locks,
 the default libvirt network and any parent-directory ACL changes also remain.
@@ -69,4 +73,4 @@ Tests
 * :source:`Identity survives share cleanup failure <tests.test_vm.test_cleanup_failure_retains_identity>`
 * :source:`CLI confirmation <tests.test_cli.test_destroy_requires_confirmation>`
 
-See :ref:`creation`, :ref:`configuration` and :ref:`sharing`.
+See :ref:`creation`, :ref:`configuration`, :ref:`sharing` and :ref:`snapshots`.

@@ -33,11 +33,11 @@ print(result.stdout)
 vm.shutdown()
 ```
 
-`create()` and `start()` return a `VMStatus` after the guest is ready. `shutdown()` requests graceful shutdown. `status()` returns name, domain state, IP (if available), user and per-VM data directory. `ip()` discovers a usable IPv4 address. `wait_ready(timeout=120)` checks SSH, cloud-init completion and the provisioning success marker.
+`create()` and `start()` return a `VMStatus` after the guest is ready. `shutdown()` requests graceful shutdown. Use `shutdown(wait=True, timeout=120)` to wait for confirmed power-off. A timeout raises an error and leaves the guest to shut down gracefully. `status()` returns name, domain state, IP (if available), user, per-VM data directory and snapshot count. `ip()` discovers a usable IPv4 address. `wait_ready(timeout=120)` checks SSH, cloud-init completion and the provisioning success marker.
 
 `execute()` accepts an argument sequence, quotes it for the guest shell, and returns `ExecutionResult(stdout, stderr, returncode)`. Remote nonzero exits are returned. SSH transport errors have exit status 255. Optional `input` sends text to stdin and `timeout` bounds the remote command. `ssh()` opens an interactive shell with no arguments, or streams a command to the terminal and returns its exit status.
 
-Use `attach_share(path, alias=None)`, `share_status()` and `detach_share(alias_or_path)` for independent virtiofs shares. `destroy()` explicitly removes an owned domain, disk and share records. `create(replace=True)` explicitly replaces a previous VM. Both validate ownership. The library raises exceptions on local failures, including `OwnershipError`, `GuestUnavailableError`, `ProvisioningError` and `CommandError`. A `Runner` may be injected for tests.
+Use `attach_share(path, alias=None)`, `share_status()` and `detach_share(alias_or_path)` for independent virtiofs shares. `destroy()` explicitly removes an owned domain, disk, snapshots and share records. `create(replace=True)` explicitly replaces a previous VM. Both validate ownership. The library raises exceptions on local failures, including `OwnershipError`, `GuestUnavailableError`, `ProvisioningError` and `CommandError`. A `Runner` may be injected for tests.
 
 ## CLI
 
@@ -60,7 +60,7 @@ vm_factory destroy development
 
 Each command selects a VM by name. Use `--data-dir /path/to/data`, `--libvirt-uri qemu:///system` or `--resource-dir /path/to/resources` to override selection. These options work before the command or its VM name. Other libvirt URIs must address a local system QEMU instance with access to the same storage. Remote hosts and session-mode libvirt are outside the initial platform. Help and version work without a running libvirt daemon.
 
-Destruction and `create --replace` ask for confirmation. Use `--yes` for unattended use. A matching name alone never authorizes adopting or deleting a domain. A replacement keeps the dedicated client SSH key, rotates the guest password and clears recorded SSH host keys.
+Destruction and `create --replace` remove all snapshots of the owned VM and ask for confirmation. Use `--yes` for unattended use. A matching name alone never authorizes adopting or deleting a domain. A replacement keeps the dedicated client SSH key, rotates the guest password and clears recorded SSH host keys.
 
 ## Configuration
 
@@ -91,6 +91,78 @@ Shares are mounted under `/home/vmuser/workspace/ALIAS` (adjust for a custom gue
 
 Detach unmounts only the guest virtiofs device. A failed detach leaves the share record pending. Retry detach before reattaching. Destruction removes the owned domain before deleting tracking records. No host bind mounts are created and neither operation removes shared host data.
 
+## Offline snapshots
+
+Save local recovery points of a fully shut-off VM. Snapshots contain independent copies of its QCOW2 guest disk and writable UEFI NVRAM. Restoring resets the guest disk and firmware together, preserving the VM UUID, disk inode, SSH credentials and host-side share records. Host directories shared over virtiofs remain live host data throughout the VM's lifetime. Changes to these files survive restoration. Host-side pending detach records also persist.
+
+```bash
+vm_factory shutdown development --wait --timeout 120
+vm_factory snapshot create development pristine --description "Fresh Xubuntu installation"
+vm_factory snapshot list development
+vm_factory snapshot restore development pristine --yes
+vm_factory start development
+vm_factory shutdown development --wait
+vm_factory snapshot delete development pristine --yes
+```
+
+Creation, restoration and deletion require confirmed power-off. Listing and the snapshot count in `status` also work while the VM runs. Restore and delete require confirmation unless `--yes` is supplied. Restore preserves the selected snapshot for repeated use and leaves the VM shut off.
+
+The Python API provides the same operations directly.
+
+```python
+vm.shutdown(wait=True, timeout=120)
+vm.create_snapshot("pristine", description="Fresh installation")
+for snapshot in vm.list_snapshots():
+    print(snapshot.name, snapshot.created_at, snapshot.description, snapshot.size_bytes)
+vm.restore_snapshot("pristine")
+vm.start()
+```
+
+Snapshots are stored privately in `DATA_DIR/vms/NAME/snapshots/VM_UUID/NAME/`, with metadata, `disk.qcow2` and `nvram.img`. Size in the listing is allocated filesystem space for the two image files. Copies use QEMU's sparse conversion and image locking. Allow space for each independent image, a temporary rollback pair during restore and potential growth of the target image. Copying, comparing and validating checksums can take time for large disks. Data is local and sensitive. Maintain independent backups for important data.
+
+The initial implementation supports the default local `qemu:///system` configuration with one standalone QCOW2 disk, read-only UEFI pflash and libvirt's per-VM raw or QCOW2 NVRAM in `/var/lib/libvirt/qemu/nvram/`. It rejects active domains, managed-save state, external libvirt snapshots/checkpoints, autostart, backing chains, encryption, additional persistent devices and unsupported firmware. For a VM Factory guest, shut down fully and remove any external managed-save state or additional unsupported devices through libvirt before retrying. Firmware configuration, firmware file identity and image capacity must match the recovery point. VM Factory temporarily undefines the inactive domain with NVRAM retained during copying and restores its saved definition on completion. Avoid manually redefining, starting or accessing its storage externally during snapshot operations.
+
+If creation or restoration is interrupted, VM Factory retains a transaction journal and any rollback images and blocks lifecycle changes until recovery. After resolving the reported cause (for example insufficient disk space or an image lock), use `vm_factory snapshot recover development` or `vm.recover_snapshots()`. Recovery rolls back an unfinished restore or reinstates the domain definition after a committed restore. If it cannot complete, preserve the snapshot directory and journal for inspection. See the [developer snapshot guide](docs/src/development/snapshots.rst) for the recorded phases and recovery behavior. Deletion is retryable using the same delete command. Destroy and explicit replacement remove every snapshot owned by the VM.
+
+### Manual snapshot acceptance test
+
+On a disposable host VM, use a fresh name and data directory. Adjust `vmuser` if configured differently.
+
+```bash
+export VM_FACTORY_DATA_DIR="$(mktemp -d)"
+host_share="$(mktemp -d)"
+vm_factory create development
+vm_factory ssh development -- touch /tmp/example
+vm_factory share attach development "$host_share" --alias project
+vm_factory shutdown development --wait
+vm_factory snapshot create development pristine --description "Fresh installation"
+vm_factory start development
+vm_factory ssh development -- touch /home/vmuser/after-snapshot
+vm_factory ssh development -- touch /home/vmuser/workspace/project/host-change
+vm_factory shutdown development --wait
+vm_factory snapshot create development modified
+vm_factory snapshot list development
+vm_factory snapshot restore development pristine --yes
+vm_factory start development
+vm_factory ssh development -- test ! -e /home/vmuser/after-snapshot
+vm_factory ssh development -- test -f /home/vmuser/workspace/project/host-change
+vm_factory shutdown development --wait
+vm_factory snapshot restore development modified --yes
+vm_factory start development
+vm_factory ssh development -- test -f /home/vmuser/after-snapshot
+vm_factory ssh development -- test -f /home/vmuser/workspace/project/host-change
+vm_factory snapshot list development
+vm_factory shutdown development --wait
+vm_factory snapshot delete development pristine --yes
+vm_factory snapshot list development
+vm_factory destroy development --yes
+vm_factory snapshot list development
+test -f "$host_share/host-change"
+test -z "$(find "$VM_FACTORY_DATA_DIR/vms/development/snapshots" -mindepth 1 -print -quit)"
+```
+
+Confirm both restores boot and accept SSH commands, the first listing contains both snapshots, the deletion leaves only `modified`, and the final listing is empty. The host file and its contents survive both restores and destruction.
+
 ## Troubleshooting
 
 - For libvirt connection errors, check `systemctl status libvirtd`, `virsh -c qemu:///system list --all`, group membership and sudo authorization.
@@ -116,8 +188,7 @@ vm_factory ssh vm-factory-smoke -- cat '/home/vmuser/workspace/test share/sentin
 vm_factory share status vm-factory-smoke
 vm_factory share detach vm-factory-smoke 'test share'
 test "$(cat "$host_share/sentinel.txt")" = 'keep me'
-vm_factory shutdown vm-factory-smoke
-# Wait for "shut off" using status, then restart.
+vm_factory shutdown vm-factory-smoke --wait
 vm_factory start vm-factory-smoke
 vm_factory share attach vm-factory-smoke "$host_share" --alias 'test share'
 vm_factory destroy vm-factory-smoke --yes

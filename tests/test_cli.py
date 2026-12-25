@@ -43,3 +43,44 @@ def test_destroy_requires_confirmation() -> None:
 @pytest.mark.parametrize("args", [[], ["unknown"], ["create"], ["status", "dev", "--typo"], ["share"]])
 def test_invalid_args_nonzero(args: list[str]) -> None:
     assert Application().start(args) != 0
+
+
+@pytest.mark.parametrize("action", ["restore", "delete"])
+def test_snapshot_confirmation_and_yes(action: str) -> None:
+    with patch("vm_factory.main.VirtualMachine") as vm, patch("builtins.input", return_value="no") as prompt:
+        operation = getattr(vm.return_value, f"{action}_snapshot")
+        assert Application().start(["snapshot", action, "development", "pristine"]) == 1
+        operation.assert_not_called()
+        assert "pristine" in prompt.call_args.args[0]
+        assert Application().start(["snapshot", action, "development", "pristine", "--yes"]) == 0
+        operation.assert_called_once_with("pristine")
+        assert prompt.call_count == 1
+
+
+def test_snapshot_create_list_and_recover(capsys: pytest.CaptureFixture[str]) -> None:
+    from datetime import datetime, timezone
+
+    from vm_factory import Snapshot
+
+    snapshot = Snapshot("pristine", datetime(2026, 12, 25, 14, 32, 10, tzinfo=timezone.utc), "Fresh installation", 1048576)
+    with patch("vm_factory.main.VirtualMachine") as vm:
+        vm.return_value.create_snapshot.return_value = snapshot
+        vm.return_value.list_snapshots.return_value = [snapshot]
+        assert Application().start(["snapshot", "create", "development", "pristine", "--description", "Fresh installation"]) == 0
+        vm.return_value.create_snapshot.assert_called_once_with("pristine", description="Fresh installation")
+        assert Application().start(["snapshot", "list", "development"]) == 0
+        assert "2026-12-25 14:32:10" in capsys.readouterr().out
+        assert Application().start(["snapshot", "recover", "development"]) == 0
+        vm.return_value.recover_snapshots.assert_called_once()
+
+
+def test_shutdown_wait_dispatch() -> None:
+    with patch("vm_factory.main.VirtualMachine") as vm:
+        assert Application().start(["shutdown", "development", "--wait", "--timeout", "42"]) == 0
+        vm.return_value.shutdown.assert_called_once_with(wait=True, timeout=42)
+
+
+def test_snapshot_help_without_libvirt() -> None:
+    with patch("vm_factory.main.VirtualMachine") as vm:
+        assert Application().start(["snapshot", "create", "--help"]) == 0
+        vm.assert_not_called()

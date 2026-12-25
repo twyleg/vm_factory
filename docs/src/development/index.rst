@@ -18,4 +18,5 @@ represent decisions. Red boxes identify rejected or failed paths.
    ssh
    sharing
    destruction
+   snapshots
    documentation

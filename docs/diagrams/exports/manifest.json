@@ -1,19 +1,19 @@
 {
   "architecture": {
-    ".drawio": "9d6abbee9a2972cb14c024b7f1d36a7d2705c70a5a9295f613d2f917197f3430",
-    ".svg": "3dae1d7b5166aefa85b1ea7b2fbbe4e450f890cf78d7e44518d5ad20da834456"
+    ".drawio": "6b84664763a5969e1ab0bb263f833ad83759c5ecffd1c46f36dcc71bdb6d374e",
+    ".svg": "2bfaeb0c8403bd58629601be4c56228ab3bed4b8395e4b0afefe6ca56551c2d9"
   },
   "create": {
-    ".drawio": "ee16566f1fd761ee6548bfcd02b0615570e7946c65fbd0694542e0298e3e5558",
-    ".svg": "d317b700f5b7b3cf9330461f109f0f757b9073dc6d56bee5bac43e9337f95725"
+    ".drawio": "c9b393c9752f0f9ed66c3277d1d8430c5f1acb084c0984e5db27d7c5ad08a09a",
+    ".svg": "2f4c462e2c5ee1faf2424b5ca02d824469a5520ce897efcd300e5a9a6c9d1b30"
   },
   "destruction": {
-    ".drawio": "b1495f5d6f72d4a9a4d5fb3e2dbf7cc946f41d5470cb845a3e866f9982878aef",
-    ".svg": "6d656f19e92a824a97f625ae0ce29b27a3ca3d6b243f4fd57869321c8be85229"
+    ".drawio": "d7f8f0197480a7aaa5cedb771354499fbe94939474b3eaa07271a0c6c586390d",
+    ".svg": "d58c8f1283d57d94b52c3a1feef4fbe6e7688f1ab0fcd7d8c8ddf8321ec203ca"
   },
   "lifecycle": {
-    ".drawio": "c5889f4ce5f48eaf8986c06afe937ee2fae35f6e5d198ebd72ae2e634835ca4d",
-    ".svg": "8976105e57742aee6c6bc826af60669f1ca9497708bbe4b553bdf00be2026d2e"
+    ".drawio": "96bd02a91bf17a42ca7966540240dc907d777824376e4834268768c7ed98cd16",
+    ".svg": "3dacb6379b92eac9cd0b9ea888041f9de3df5ee8dbb6b94d30ec0f4def9e1e59"
   },
   "provisioning": {
     ".drawio": "0f3d7b8a7f51bdfd88bcd559426123518f291b7cb83a3399218ac3bb1cc46637",
@@ -34,6 +34,22 @@
   "sharing-status": {
     ".drawio": "8dcd14371b5d89646c7ec4d56d1f5fa0732b651f2a359b6798566db3f209b5b0",
     ".svg": "3d8434b2b134684bd66f2a17eceb7a8c8724810d3c570353184c8a087c9eb73a"
+  },
+  "snapshot-create": {
+    ".drawio": "c12ef7f2d7b90b0cc339807610f123bd637c006dd731247c0dc8cb4a72d523b4",
+    ".svg": "f3935b6b4319d8e216ca24e66bf376548452bb0c4055c22e19e717901527f17b"
+  },
+  "snapshot-delete": {
+    ".drawio": "73ac4f991171fcb3d6cb02bd9407ee930b3928be1842e615f6341494130f7012",
+    ".svg": "0702e7dab3caf7259bcffd5400cc6cc67124a724bd1ea5171e51fc833f7aa7f5"
+  },
+  "snapshot-recovery": {
+    ".drawio": "4c20f5b9936c5dbf3f4810d78a7ed5f5eb75e3a7e9af25c54f9b86d260fceace",
+    ".svg": "b34cbe179879eb6a6a7830353b52345bd46f50614e7c0c0f789d8f967e43c328"
+  },
+  "snapshot-restore": {
+    ".drawio": "bc48e5170013837c9dd3d9d06bc92fb471a854fa90e6b444b6c2d821a6f6fcc3",
+    ".svg": "a5dc0ee7886174a3202c1388fc40a0c3691d1cf698917252a20ef41512a5af53"
   },
   "ssh": {
     ".drawio": "b16913d809d5f4aac83b1c46d0ffa2f0003b9dc31c692ec2d65c90229c5ed487",
