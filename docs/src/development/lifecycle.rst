@@ -3,11 +3,12 @@
 VM lifecycle
 ============
 
-The CLI dispatches start, status and shutdown through the same public
+The CLI dispatches list, start, status and shutdown through the same public
 operations as Python callers.
 
 .. code-block:: console
 
+   $ vm_factory list
    $ vm_factory status development
    $ vm_factory shutdown development --wait --timeout 120
    $ vm_factory start development
@@ -33,6 +34,18 @@ if the VM is already running. A successful call returns a running
 Status and shutdown
 -------------------
 
+:func:`vm_factory.list_machines` resolves the selected data root using the
+same configuration precedence as individual VM commands. It scans direct
+VM directories for ``state/vm.json`` and filters by the configured libvirt
+URI if present. It uses the recorded connection and guest account for each
+matching identity and calls
+:meth:`vm_factory.VirtualMachine.status` through the usual ownership checks.
+Results are sorted by name. Persisted identities with no domain are reported
+as ``undefined``; directories left after successful destruction have no
+identity and are skipped. The inventory performs no VM mutations; an empty
+inventory requires no libvirt queries. Invalid identities, ownership
+conflicts and failed checked queries cause the listing to fail with an error.
+
 :meth:`vm_factory.VirtualMachine.status` finds the owned domain using read-only
 libvirt queries. No domain yields state ``undefined``. A running domain
 triggers IP discovery, and an unavailable IP alone yields ``None``.
@@ -53,6 +66,7 @@ by VM Factory after restart.
 Tests
 -----
 
+:source:`Managed VM inventory <tests.test_vm.test_list_machines>`,
 :source:`Public lifecycle sequence <tests.test_vm.test_public_lifecycle_and_ssh_argument_boundaries>`
 and :source:`Shares across restart <tests.test_vm.test_multiple_shares_spaces_restart_and_host_data_survival>`.
 

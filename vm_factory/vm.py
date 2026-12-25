@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Unpack
 
-from vm_factory.settings import Identity, OwnershipError, Settings, VirtualMachineConfig
+from vm_factory.settings import Identity, OwnershipError, Settings, VirtualMachineConfig, configuration_values
 from vm_factory.shares import ShareStatus
 from vm_factory.snapshots import Snapshot, Snapshots
 from vm_factory.system import CommandArg, Runner, TextRunOptions, file_lock
@@ -41,6 +41,46 @@ class ExecutionResult:
     stdout: str
     stderr: str
     returncode: int
+
+
+def list_machines(
+    *,
+    data_dir: Path | str | None = None,
+    libvirt_uri: str | None = None,
+    resource_dir: Path | str | None = None,
+    config_path: Path | None = None,
+    runner: Runner | None = None,
+) -> list[VMStatus]:
+    """List persisted VM identities and their current status, sorted by name.
+
+    A configured libvirt URI restricts the inventory to that connection.
+    Otherwise each VM is queried using its recorded connection.
+    """
+    values = configuration_values({"data_dir": data_dir, "libvirt_uri": libvirt_uri, "resource_dir": resource_dir}, config_path=config_path)
+    root = Path(values["data_dir"]) / "vms"
+    selected_uri = values.get("libvirt_uri")
+    if selected_uri is not None and (not isinstance(selected_uri, str) or not selected_uri):
+        raise ValueError("Invalid libvirt_uri")
+    if root.is_symlink() or (root.exists() and not root.is_dir()):
+        raise OwnershipError(f"Invalid VM storage directory: {root}")
+    if not root.exists():
+        return []
+
+    machines = []
+    for directory in sorted(root.iterdir()):
+        if directory.is_symlink() or not directory.is_dir():
+            continue
+        state_dir = directory / "state"
+        if state_dir.is_symlink():
+            raise OwnershipError(f"Invalid VM storage directory: {state_dir}")
+        identity = Identity.read(state_dir / "vm.json")
+        if identity is None or (selected_uri is not None and identity.libvirt_uri != selected_uri):
+            continue
+        config = VirtualMachineConfig(
+            directory.name, data_dir=root.parent, libvirt_uri=identity.libvirt_uri, guest_user=identity.guest_user, resource_dir=resource_dir
+        )
+        machines.append(VirtualMachine(config, runner, config_path=config_path).status())
+    return machines
 
 
 class VirtualMachine:

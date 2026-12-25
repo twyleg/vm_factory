@@ -11,13 +11,13 @@ from uuid import uuid4
 
 import pytest
 
-from vm_factory import CommandError, OwnershipError, Runner, VirtualMachine, VirtualMachineConfig
+from vm_factory import CommandError, OwnershipError, Runner, VirtualMachine, VirtualMachineConfig, list_machines
 from vm_factory.settings import Identity
 
 
 class FakeHost:
-    def __init__(self, base: Path) -> None:
-        self.config = VirtualMachineConfig("development", data_dir=base)
+    def __init__(self, base: Path, name: str = "development", *, libvirt_uri: str | None = None) -> None:
+        self.config = VirtualMachineConfig(name, data_dir=base, libvirt_uri=libvirt_uri)
         self.runner = Mock(spec=Runner)
         self.runner.run.side_effect = self.run
         self.vm = VirtualMachine(self.config, self.runner)
@@ -123,6 +123,74 @@ class FakeHost:
 @pytest.fixture
 def host(tmp_path: Path) -> FakeHost:
     return FakeHost(tmp_path / "vm root")
+
+
+def test_list_machines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    data_dir = tmp_path / "vm root"
+    running = FakeHost(data_dir, "zulu")
+    stopped = FakeHost(data_dir, "alpha", libvirt_uri="qemu:///alternate")
+    stopped.state = "shut off"
+    undefined = FakeHost(data_dir, "pending")
+    undefined.defined = False
+    destroyed = FakeHost(data_dir, "destroyed")
+    destroyed.vm.destroy()
+    other = FakeHost(tmp_path / "other root", "other")
+    (data_dir / "vms" / "linked").symlink_to(other.vm.settings.vm_dir, target_is_directory=True)
+    hosts = [running, stopped, undefined]
+
+    def run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        assert args[:2] == ("virsh", "--readonly")
+        uri = args[args.index("-c") + 1]
+        action = args[args.index("-c") + 2]
+        connected = [host for host in hosts if host.vm.settings.libvirt_uri == uri and host.defined]
+        if action == "list":
+            values = [host.identity.uuid if "--uuid" in args else host.vm.settings.name for host in connected]
+            values.append(str(uuid4()) if "--uuid" in args else "unrelated-domain")
+            return subprocess.CompletedProcess([], 0, "\n".join(values), "")
+        domain = args[args.index("-c") + 3]
+        selected = next(host for host in connected if domain in (host.identity.uuid, host.vm.settings.name))
+        return selected.run(*args, **kwargs)
+
+    runner = Mock(spec=Runner)
+    runner.run.side_effect = run
+    machines = list_machines(data_dir=data_dir, runner=runner)
+    assert [(vm.name, vm.state, vm.ip) for vm in machines] == [
+        ("alpha", "shut off", None),
+        ("pending", "undefined", None),
+        ("zulu", "running", "192.168.122.10"),
+    ]
+    assert [vm.name for vm in list_machines(data_dir=data_dir, libvirt_uri="qemu:///system", runner=runner)] == ["pending", "zulu"]
+
+    config_path = tmp_path / "config.json"
+    config_path.write_text('{"data_dir": "vm root", "libvirt_uri": "qemu:///alternate"}')
+    assert [vm.name for vm in list_machines(config_path=config_path, runner=runner)] == ["alpha"]
+    monkeypatch.setenv("VM_FACTORY_DATA_DIR", str(tmp_path / "other root"))
+    assert list_machines(config_path=config_path, runner=runner) == []
+    assert [vm.name for vm in list_machines(data_dir=data_dir, config_path=config_path, runner=runner)] == ["alpha"]
+
+
+def test_list_machines_empty_does_not_create_storage(tmp_path: Path) -> None:
+    root = tmp_path / "unused"
+    runner = Mock(spec=Runner)
+    assert list_machines(data_dir=root, runner=runner) == []
+    runner.run.assert_not_called()
+    assert not root.exists()
+
+
+def test_list_machines_reports_query_and_ownership_errors(host: FakeHost) -> None:
+    host.fail_list = True
+    with pytest.raises(CommandError):
+        list_machines(data_dir=host.vm.settings.data_dir, runner=host.runner)
+    host.fail_list = False
+    uuid = host.domain.find("uuid")
+    assert uuid is not None
+    uuid.text = str(uuid4())
+    with pytest.raises(OwnershipError, match="belongs to another VM"):
+        list_machines(data_dir=host.vm.settings.data_dir, runner=host.runner)
+    host.vm.settings.identity_path.write_text("invalid JSON")
+    with pytest.raises(OwnershipError, match="Invalid VM identity"):
+        list_machines(data_dir=host.vm.settings.data_dir, runner=host.runner)
 
 
 def test_public_lifecycle_and_ssh_argument_boundaries(host: FakeHost) -> None:

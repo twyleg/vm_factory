@@ -9,6 +9,8 @@ API
    :members: run
    :undoc-members:
 
+.. autofunction:: vm_factory.list_machines
+
 .. automodule:: vm_factory
    :members: VirtualMachineConfig, VMStatus, ExecutionResult, ShareStatus, Snapshot, SnapshotError, OwnershipError, GuestUnavailableError, ProvisioningError, CommandError
    :imported-members:

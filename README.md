@@ -18,7 +18,7 @@ Install from a built wheel (`pip install dist/vm_factory-*.whl`) or, once releas
 ## Python
 
 ```python
-from vm_factory import VirtualMachine, VirtualMachineConfig
+from vm_factory import VirtualMachine, VirtualMachineConfig, list_machines
 
 config = VirtualMachineConfig(
     name="development",
@@ -31,6 +31,9 @@ vm.create()
 result = vm.execute(["uname", "-a"])
 print(result.stdout)
 vm.shutdown()
+
+for status in list_machines():
+    print(status.name, status.state)
 ```
 
 `create()` and `start()` return a `VMStatus` after the guest is ready. `shutdown()` requests graceful shutdown. Use `shutdown(wait=True, timeout=120)` to wait for confirmed power-off. A timeout raises an error and leaves the guest to shut down gracefully. `status()` returns name, domain state, IP (if available), user, per-VM data directory and snapshot count. `ip()` discovers a usable IPv4 address. `wait_ready(timeout=120)` checks SSH, cloud-init completion and the provisioning success marker.
@@ -44,6 +47,7 @@ Use `attach_share(path, alias=None)`, `share_status()` and `detach_share(alias_o
 ```bash
 vm_factory --version
 vm_factory create development --memory-mb 8192 --vcpus 4 --disk-size-gb 50
+vm_factory list
 vm_factory status development
 vm_factory ssh development
 vm_factory ssh development -- uname -a
@@ -58,7 +62,9 @@ vm_factory start development
 vm_factory destroy development
 ```
 
-Each command selects a VM by name. Use `--data-dir /path/to/data`, `--libvirt-uri qemu:///system` or `--resource-dir /path/to/resources` to override selection. These options work before the command or its VM name. Other libvirt URIs must address a local system QEMU instance with access to the same storage. Remote hosts and session-mode libvirt are outside the initial platform. Help and version work without a running libvirt daemon.
+VM-specific commands select a VM by name. Use `--data-dir /path/to/data`, `--libvirt-uri qemu:///system` or `--resource-dir /path/to/resources` to override selection. These options work before or after the command. Other libvirt URIs must address a local system QEMU instance with access to the same storage. Remote hosts and session-mode libvirt are outside the initial platform. Help and version work without a running libvirt daemon.
+
+`vm_factory list` shows managed VMs in the selected data root, sorted by name, with their state, IP (when available) and snapshot count. It includes running and shut-off VMs as well as persisted identities whose domain is currently undefined. Successfully destroyed VMs and unrelated libvirt domains are excluded. If a URI is configured, the listing is restricted to that connection. Otherwise each VM's recorded URI is used. The command reports identity or libvirt query errors and needs no running daemon when the inventory is empty. The Python equivalent is `list_machines(data_dir=..., libvirt_uri=...)`, which returns a list of `VMStatus` values.
 
 Destruction and `create --replace` remove all snapshots of the owned VM and ask for confirmation. Use `--yes` for unattended use. A matching name alone never authorizes adopting or deleting a domain. A replacement keeps the dedicated client SSH key, rotates the guest password and clears recorded SSH host keys.
 

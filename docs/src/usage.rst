@@ -7,6 +7,8 @@ the Python package with pip or pipx. Create a guest with:
 .. code-block:: console
 
    $ vm_factory create development --memory-mb 8192 --vcpus 4 --disk-size-gb 50
+   $ vm_factory list
+   $ vm_factory status development
    $ vm_factory ssh development -- uname -a
    $ vm_factory share attach development ~/dev/my-project
    $ vm_factory share status development
@@ -21,6 +23,11 @@ when present. Otherwise it defaults to ``$XDG_DATA_HOME/vm-factory`` (or
 ``~/.local/share/vm-factory``). Each guest owns a separate directory and
 persisted domain UUID. The README documents the full precedence rules,
 customization, host setup, troubleshooting and manual verification.
+
+Run ``vm_factory list`` to see the managed VMs in this data root, sorted by
+name, including their state, IP if available and snapshot count. If a libvirt
+URI is configured, only identities recorded for that URI are listed. The
+Python equivalent is :func:`vm_factory.list_machines`.
 
 Use the Python API for scripted workflows:
 

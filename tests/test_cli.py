@@ -7,11 +7,12 @@ from vm_factory import VMStatus
 from vm_factory.main import Application
 
 
-@pytest.mark.parametrize("args", [["--version"], ["--help"], ["create", "--help"], ["share", "attach", "--help"]])
+@pytest.mark.parametrize("args", [["--version"], ["--help"], ["create", "--help"], ["list", "--help"], ["share", "attach", "--help"]])
 def test_help_without_libvirt(args: list[str]) -> None:
-    with patch("vm_factory.main.VirtualMachine") as vm:
+    with patch("vm_factory.main.VirtualMachine") as vm, patch("vm_factory.main.list_machines") as inventory:
         assert Application().start(args) == 0
         vm.assert_not_called()
+        inventory.assert_not_called()
 
 
 def test_create_dispatch(tmp_path: Path) -> None:
@@ -23,6 +24,29 @@ def test_create_dispatch(tmp_path: Path) -> None:
         assert config.name == "development"
         assert (config.memory_mb, config.vcpus, config.disk_size_gb) == (8192, 4, 50)
         vm.return_value.create.assert_called_once_with(replace=False, install_host_packages=False)
+
+
+def test_list_dispatch_and_output(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    config_path = tmp_path / "config.json"
+    with patch("vm_factory.main.list_machines") as inventory:
+        inventory.return_value = [
+            VMStatus("alpha", "shut off", None, "vmuser", tmp_path, 2),
+            VMStatus("beta", "running", "192.168.122.10", "vmuser", tmp_path),
+        ]
+        assert Application().start(["--config", str(config_path), "list", "--data-dir", str(tmp_path), "--libvirt-uri", "qemu:///system"]) == 0
+        inventory.assert_called_once_with(data_dir=tmp_path, libvirt_uri="qemu:///system", resource_dir=None, config_path=config_path)
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].split() == ["NAME", "STATE", "IP", "SNAPSHOTS"]
+    assert lines[1].split() == ["alpha", "shut", "off", "unavailable", "2"]
+    assert lines[2].split() == ["beta", "running", "192.168.122.10", "0"]
+
+
+def test_list_empty_and_failure(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert Application().start(["list", "--data-dir", str(tmp_path)]) == 0
+    assert "No managed VMs found." in capsys.readouterr().out
+    with patch("vm_factory.main.list_machines", side_effect=RuntimeError("libvirt unavailable")):
+        assert Application().start(["list"]) == 1
+    assert "libvirt unavailable" in capsys.readouterr().err
 
 
 def test_ssh_arguments_and_status() -> None:
@@ -40,7 +64,7 @@ def test_destroy_requires_confirmation() -> None:
         vm.return_value.destroy.assert_called_once()
 
 
-@pytest.mark.parametrize("args", [[], ["unknown"], ["create"], ["status", "dev", "--typo"], ["share"]])
+@pytest.mark.parametrize("args", [[], ["unknown"], ["create"], ["status", "dev", "--typo"], ["list", "dev"], ["share"]])
 def test_invalid_args_nonzero(args: list[str]) -> None:
     assert Application().start(args) != 0
 

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from simple_python_app.subcommand_application import Command, SubcommandApplication
 
-from vm_factory import VirtualMachine, VirtualMachineConfig, VMStatus, __version__
+from vm_factory import VirtualMachine, VirtualMachineConfig, VMStatus, __version__, list_machines
 from vm_factory.system import CommandError
 
 
@@ -41,11 +41,12 @@ class Application(SubcommandApplication):
         parser.add_argument("--resource-dir", type=Path, default=argparse.SUPPRESS, help="Provisioning resource directory")
         parser.add_argument("-c", "--config", type=Path, default=argparse.SUPPRESS, help="JSON configuration file")
 
-    def register(self, name: str, description: str, handler: Command.Handler) -> argparse.ArgumentParser:
+    def register(self, name: str, description: str, handler: Command.Handler, *, requires_name: bool = True) -> argparse.ArgumentParser:
         command = self.add_subcommand(name, help=description, description=description, handler=handler)
         parser = command.parser
         self.add_options(parser)
-        parser.add_argument("name", help="VM name")
+        if requires_name:
+            parser.add_argument("name", help="VM name")
         return parser
 
     def add_arguments(self) -> None:
@@ -57,6 +58,7 @@ class Application(SubcommandApplication):
         create.add_argument("--replace", action="store_true", help="Destroy and replace an owned VM, including snapshots")
         create.add_argument("--yes", "-y", action="store_true", help="Confirm replacement")
         create.add_argument("--install-host-packages", action="store_true", help="Explicitly install Arch host packages using pacman")
+        self.register("list", "List managed VMs and their status", self.vm_list, requires_name=False)
         self.register("status", "Show VM status and IP", self.status)
         self.register("start", "Boot a VM and restore its shares", self.start_vm)
         shutdown = self.register("shutdown", "Request graceful shutdown", self.shutdown)
@@ -113,6 +115,22 @@ class Application(SubcommandApplication):
 
     def status(self, args: argparse.Namespace) -> int:
         print_status(self.vm(args).status())
+        return 0
+
+    def vm_list(self, args: argparse.Namespace) -> int:
+        machines = list_machines(
+            data_dir=getattr(args, "data_dir", None),
+            libvirt_uri=getattr(args, "libvirt_uri", None),
+            resource_dir=getattr(args, "resource_dir", None),
+            config_path=getattr(args, "config", None),
+        )
+        if not machines:
+            print("No managed VMs found.")
+            return 0
+        name_width = max(4, max(len(machine.name) for machine in machines))
+        print(f"{'NAME':<{name_width}}  {'STATE':<15}  {'IP':<15}  SNAPSHOTS")
+        for machine in machines:
+            print(f"{machine.name:<{name_width}}  {machine.state:<15}  {machine.ip or 'unavailable':<15}  {machine.snapshot_count}")
         return 0
 
     def start_vm(self, args: argparse.Namespace) -> int:

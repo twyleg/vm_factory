@@ -67,6 +67,22 @@ def read_config(path: Path | None = None) -> dict[str, Any]:
     return values
 
 
+def configuration_values(overrides: Mapping[str, Any], *, config_path: Path | None = None, environ: Mapping[str, str] | None = None) -> dict[str, Any]:
+    env = os.environ if environ is None else environ
+    values = read_config(config_path)
+    for field in fields(VirtualMachineConfig):
+        key = "VM_FACTORY_" + field.name.upper()
+        if key in env and field.name != "name":
+            values[field.name] = shlex.split(env[key]) if field.name == "guest_packages" else env[key]
+    values.update({key: value for key, value in overrides.items() if value is not None})
+    if "data_dir" not in values:
+        values["data_dir"] = default_data_dir(env)
+    for key in ("data_dir", "resource_dir", "post_install_script"):
+        if key in values and values[key] is not None:
+            values[key] = Path(values[key]).expanduser().resolve()
+    return values
+
+
 def atomic_json(path: Path, data: object) -> None:
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, prefix=".tmp-", delete=False) as output:
         temporary = Path(output.name)
@@ -91,7 +107,7 @@ class Identity:
 
     @classmethod
     def read(cls, path: Path) -> Identity | None:
-        if path.is_symlink():
+        if path.is_symlink() or (path.exists() and not path.is_file()):
             raise OwnershipError(f"Identity must be a regular file: {path}")
         if not path.exists():
             return None
@@ -133,20 +149,9 @@ class Settings:
 
     @classmethod
     def load(cls, config: VirtualMachineConfig, *, config_path: Path | None = None, environ: Mapping[str, str] | None = None) -> Settings:
-        env = os.environ if environ is None else environ
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}", config.name):
             raise ValueError("VM name must contain 1–63 letters, digits, dots, underscores or hyphens, starting with a letter or digit")
-        values = read_config(config_path)
-        for field in fields(VirtualMachineConfig):
-            key = "VM_FACTORY_" + field.name.upper()
-            if key in env and field.name != "name":
-                values[field.name] = shlex.split(env[key]) if field.name == "guest_packages" else env[key]
-        values.update({key: value for key, value in asdict(config).items() if value is not None})
-        if "data_dir" not in values:
-            values["data_dir"] = default_data_dir(env)
-        for key in ("data_dir", "resource_dir", "post_install_script"):
-            if key in values and values[key] is not None:
-                values[key] = Path(values[key]).expanduser().resolve()
+        values = configuration_values(asdict(config), config_path=config_path, environ=environ)
         for key in ("memory_mb", "vcpus", "disk_size_gb", "ready_timeout", "install_timeout"):
             if key in values:
                 value = values[key]

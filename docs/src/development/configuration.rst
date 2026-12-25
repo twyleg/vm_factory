@@ -41,6 +41,10 @@ are rejected.
 The persisted identity fixes the guest user and libvirt URI for an existing
 VM. Any merged setting that explicitly conflicts raises
 :class:`vm_factory.OwnershipError`. If unspecified, the recorded values win.
+The :func:`vm_factory.list_machines` inventory uses the same data root
+resolution through :source:`vm_factory.settings.configuration_values`.
+A configured URI filters its results; without a URI filter, each retained
+identity supplies its recorded connection.
 Resource overrides supply the host and guest package lists and network
 definition; the application config schema remains bundled.
 
