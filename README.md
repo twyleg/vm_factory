@@ -126,6 +126,51 @@ test "$(cat "$host_share/sentinel.txt")" = 'keep me'
 
 ## Development and attribution
 
-Run `tox` (tox 4) for the full Python 3.11–3.14, pytest, formatting, typing, installed CLI and Sphinx checks. Focus tests with `tox -e pytest -- tests/test_provision.py`. Build a wheel and sdist using `python -m build`. Tests use fake command runners and temporary files.
+Create a virtual environment from the repository root and install the complete development environment.
+
+**Bash**
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -e '.[dev]'
+```
+
+**Fish**
+
+```fish
+python -m venv venv
+source venv/bin/activate.fish
+pip install -e '.[dev]'
+```
+
+An editable installation makes the local source available to Python and installs the `vm_factory` CLI entry point. Changes to Python source take effect in subsequent invocations without reinstalling. Reinstall after changing project metadata, dependencies or entry points, or to refresh installed version metadata after changing Git revisions or tags.
+
+For a regular installation from source, run `pip install .`. Use `pip install -e .` for an editable installation with runtime dependencies only. Each optional dependency group can also be installed individually, for example `pip install -e '.[test]'`.
+
+| Extra | Tools |
+| --- | --- |
+| `test` | pytest |
+| `lint` | Black and Ruff (tox checks formatting with Black) |
+| `type` | mypy and PyYAML type stubs |
+| `docs` | Sphinx and its Read the Docs theme |
+| `dev` | All of the above, plus tox, build and Twine |
+
+Run the full Python 3.11–3.14, pytest, formatting, typing, installed CLI and Sphinx checks, or select individual environments. Tox installs wheels with the matching extras in isolated environments. Tests use fake command runners and temporary files.
+
+```bash
+tox
+tox -e pytest -- tests/test_provision.py
+tox -e lint,type,cli,docs
+```
+
+Build and validate the wheel and source distribution locally.
+
+```bash
+python -m build
+python -m twine check dist/*
+```
+
+Package metadata, dependencies and tool configuration live in `pyproject.toml`. Versioneer 0.29 is a build-time dependency connected to setuptools through the minimal `setup.py`. The generated `vm_factory/_version.py` derives the version from Git tags, revisions and working tree state in source checkouts and supports Git archives. Built distributions embed their version and can report it without Git or Versioneer installed.
 
 GPLv3. Copyright (C) 2024 Torsten Wylegala (twyleg). Initialized using [template_project_python at 1a7855da288716919a68dbdc1e3c5d603368e9ca](https://github.com/twyleg/template_project_python/tree/1a7855da288716919a68dbdc1e3c5d603368e9ca). VM provisioning, lifecycle, system and share behavior adapted from [agent_worker at 98e365f864bc4e454c0551447782732bc3f66100](https://github.com/twyleg/agent_worker/tree/98e365f864bc4e454c0551447782732bc3f66100). The root contributor guidance is adapted from [agent_worker_service at e9c760d103da506f115911a21c60efe58e15ce09](https://github.com/twyleg/agent_worker_service/blob/e9c760d103da506f115911a21c60efe58e15ce09/AGENTS.md).

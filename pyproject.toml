@@ -1,12 +1,63 @@
 [build-system]
-requires = ["setuptools>=73", "wheel", "versioneer==0.29"]
+requires = ["setuptools>=77", "wheel", "versioneer[toml]==0.29"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "vm-factory"
+dynamic = ["version"]
+requires-python = ">=3.11"
+authors = [{name = "Torsten Wylegala", email = "mail@twyleg.de"}]
+description = "Create and manage disposable Xubuntu VMs with QEMU and libvirt"
+readme = "README.md"
+keywords = ["vm", "qemu", "kvm", "libvirt", "xubuntu"]
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+dependencies = [
+    "simple-python-app==0.4.1",
+    "PyYAML>=6.0.2,<7",
+    "jsonschema~=4.20.0",
+]
+
+[project.urls]
+Repository = "https://github.com/twyleg/vm_factory"
+
+[project.scripts]
+vm_factory = "vm_factory.main:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8.3,<10"]
+lint = ["black>=24.8", "ruff"]
+type = ["mypy>=1.11", "types-PyYAML"]
+docs = ["sphinx>=7.4", "sphinx-rtd-theme>=2"]
+dev = [
+    "vm-factory[test,lint,type,docs]",
+    "tox>=4,<5",
+    "build>=1.2",
+    "twine>=5",
+]
+
+[tool.setuptools.packages.find]
+include = ["vm_factory", "vm_factory.*"]
+
+[tool.setuptools.package-data]
+vm_factory = ["py.typed", "resources/*"]
+
+[tool.versioneer]
+VCS = "git"
+style = "pep440"
+versionfile_source = "vm_factory/_version.py"
+versionfile_build = "vm_factory/_version.py"
+tag_prefix = ""
+parentdir_prefix = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.black]
 line-length = 160
 target-version = ["py311"]
-extend-exclude = '(_version[.]py|versioneer[.]py|[.]reference/)'
+extend-exclude = '(_version[.]py|[.]reference/)'
 
 [tool.mypy]
 python_version = "3.11"
-exclude = '(_version[.]py|versioneer[.]py)'
+exclude = '_version[.]py'

@@ -1,11 +1,15 @@
 """Smoke-check the installed distribution from the CLI test environment."""
 
+import subprocess
+import sys
 from importlib.metadata import version
 from importlib.resources import files
 
 from vm_factory import VirtualMachine, VirtualMachineConfig, __version__
 
 assert __version__ == version("vm-factory")
+assert subprocess.check_output(["vm_factory", "--version"], text=True).strip() == __version__
+assert subprocess.check_output([sys.executable, "-m", "vm_factory", "--version"], text=True).strip() == __version__
 assert VirtualMachineConfig("smoke").name == "smoke"
 assert VirtualMachine
 resources = files("vm_factory.resources")

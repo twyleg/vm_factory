@@ -35,6 +35,24 @@ Apply Robert C. Martin’s Clean Code principles pragmatically. Prefer code that
 
 Read the relevant code and tests before editing. For bug fixes, reproduce the failure with a regression test when practical. Test observable behavior, including the failure path, using fake command runners and temporary files.
 
+Set up the development environment from the repository root with an editable installation.
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -e '.[dev]'
+```
+
+```fish
+python -m venv venv
+source venv/bin/activate.fish
+pip install -e '.[dev]'
+```
+
+Keep package metadata and dependency declarations in `pyproject.toml`. The `dev` extra aggregates `test`, `lint`, `type` and `docs` with tox, build and Twine. Each extra is independently installable, for example `pip install -e '.[test]'`. Editable installations expose local Python source and the `vm_factory` CLI. Reinstall after metadata, dependency or entry point changes, and to refresh installed version metadata after Git revision or tag changes.
+
+Keep Versioneer 0.29 as a build-time dependency, its configuration in `pyproject.toml` and the generated `vm_factory/_version.py` in the repository. Preserve Git archive support and embed the version in built distributions using the minimal `setup.py` integration.
+
 Use tox 4 as the shared test entry point for local development and CI. Keep supported Python environments and checks in `tox.ini`. Run these commands from the repository root.
 
 ```bash
@@ -44,7 +62,9 @@ tox -e cli                            # Installed wheel and CLI checks
 tox                                   # Full matrix and packaging checks
 ```
 
-The full matrix is `py311`, `py312`, `py313`, `py314`, `pytest`, `lint`, `type`, `cli` and `docs`. Use `tox -e pytest` for the current interpreter, `tox -e py311,cli` for a local subset and `--` to forward arguments to pytest. Tox tests the installed wheel using the `test` extra. Install tox as a development tool outside runtime dependencies.
+The full matrix is `py311`, `py312`, `py313`, `py314`, `pytest`, `lint`, `type`, `cli` and `docs`. Use `tox -e pytest` for the current interpreter, `tox -e py311,cli` for a local subset and `--` to forward arguments to pytest. Tox installs the wheel with the extras required by each check. The CLI smoke test uses runtime dependencies alone.
+
+Build and validate the distributions using `python -m build` and `python -m twine check dist/*`.
 
 Report any skipped or unavailable interpreters separately from passing environments. CI must run each configured matrix entry. For packaging, entry point or resource changes, verify the installed wheel outside the source tree.
 

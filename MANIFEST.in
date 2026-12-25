@@ -1,10 +1,9 @@
-include README.md LICENSE requirements.txt AGENTS.md tox.ini pytest.ini vm_factory_config.json
+include README.md LICENSE AGENTS.md tox.ini vm_factory_config.json
 graft vm_factory
 graft examples
 graft docs
 graft tests
 graft scripts
 recursive-exclude * *.py[co]
-include versioneer.py
 include vm_factory/py.typed
 include vm_factory/_version.py
