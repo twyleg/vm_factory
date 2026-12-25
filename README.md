@@ -1,0 +1,131 @@
+# VM Factory
+
+Create and manage disposable Xubuntu 26.04 LTS Minimal (amd64) VMs from Python or a standalone CLI. VM Factory targets Arch Linux hosts using QEMU/KVM and system libvirt. It requires Python 3.11 or newer.
+
+## Installation and host prerequisites
+
+Install the host packages explicitly as a normal user with sudo access.
+
+```bash
+sudo pacman -S --needed qemu-desktop libvirt virt-install virt-viewer dnsmasq edk2-ovmf virtiofsd curl openssh openssl acl
+sudo systemctl enable --now libvirtd.service
+```
+
+Enable hardware virtualization in firmware and ensure `/dev/kvm` exists. Ensure your user can query system libvirt (for example via membership of the distribution's libvirt group, followed by a fresh login). Privileged operations use sudo. Creation checks the host commands and sets up the default NAT network if needed. You can also explicitly request installation with `create --install-host-packages`. Host packages are never installed implicitly.
+
+Install from a built wheel (`pip install dist/vm_factory-*.whl`) or, once released, `pip install vm-factory` for the library and CLI. `pipx install vm-factory` installs the CLI in an isolated environment. All examples also work using `python -m vm_factory`.
+
+## Python
+
+```python
+from vm_factory import VirtualMachine, VirtualMachineConfig
+
+config = VirtualMachineConfig(
+    name="development",
+    memory_mb=8192,
+    vcpus=4,
+    disk_size_gb=50,
+)
+vm = VirtualMachine(config)
+vm.create()
+result = vm.execute(["uname", "-a"])
+print(result.stdout)
+vm.shutdown()
+```
+
+`create()` and `start()` return a `VMStatus` after the guest is ready. `shutdown()` requests graceful shutdown. `status()` returns name, domain state, IP (if available), user and per-VM data directory. `ip()` discovers a usable IPv4 address. `wait_ready(timeout=120)` checks SSH, cloud-init completion and the provisioning success marker.
+
+`execute()` accepts an argument sequence, quotes it for the guest shell, and returns `ExecutionResult(stdout, stderr, returncode)`. Remote nonzero exits are returned. SSH transport errors have exit status 255. Optional `input` sends text to stdin and `timeout` bounds the remote command. `ssh()` opens an interactive shell with no arguments, or streams a command to the terminal and returns its exit status.
+
+Use `attach_share(path, alias=None)`, `share_status()` and `detach_share(alias_or_path)` for independent virtiofs shares. `destroy()` explicitly removes an owned domain, disk and share records. `create(replace=True)` explicitly replaces a previous VM. Both validate ownership. The library raises exceptions on local failures, including `OwnershipError`, `GuestUnavailableError`, `ProvisioningError` and `CommandError`. A `Runner` may be injected for tests.
+
+## CLI
+
+```bash
+vm_factory --version
+vm_factory create development --memory-mb 8192 --vcpus 4 --disk-size-gb 50
+vm_factory status development
+vm_factory ssh development
+vm_factory ssh development -- uname -a
+
+vm_factory share attach development ~/dev/my-project
+vm_factory share attach development "$HOME/another path" --alias "another project"
+vm_factory share status development
+vm_factory share detach development my-project
+
+vm_factory shutdown development
+vm_factory start development
+vm_factory destroy development
+```
+
+Each command selects a VM by name. Use `--data-dir /path/to/data`, `--libvirt-uri qemu:///system` or `--resource-dir /path/to/resources` to override selection. These options work before the command or its VM name. Other libvirt URIs must address a local system QEMU instance with access to the same storage. Remote hosts and session-mode libvirt are outside the initial platform. Help and version work without a running libvirt daemon.
+
+Destruction and `create --replace` ask for confirmation. Use `--yes` for unattended use. A matching name alone never authorizes adopting or deleting a domain. A replacement keeps the dedicated client SSH key, rotates the guest password and clears recorded SSH host keys.
+
+## Configuration
+
+Settings are resolved in increasing precedence.
+
+1. Built-in defaults (8 GiB RAM, 4 vCPUs, 50 GiB disk, user `vmuser`, Xubuntu 26.04, UTC, US keyboard, 900-second readiness and 7200-second installer timeout).
+2. The first `vm_factory_config.json` or `.vm_factory_config.json` in the current directory or home directory. Supply `--config PATH` (Python `config_path=Path(...)`) to select a JSON file explicitly.
+3. Environment variables named `VM_FACTORY_<FIELD>` in uppercase, for example `VM_FACTORY_DATA_DIR`, `VM_FACTORY_LIBVIRT_URI`, `VM_FACTORY_READY_TIMEOUT`, `VM_FACTORY_GUEST_USER` and `VM_FACTORY_GUEST_PACKAGES` (space-separated package names).
+4. Explicit CLI options or non-None fields of `VirtualMachineConfig`.
+
+The data root defaults to an existing local `.data` directory, otherwise `$XDG_DATA_HOME/vm-factory` or `~/.local/share/vm-factory`. Each name has a separate `vms/NAME/` directory, private state, lock, SSH key, known hosts, password, seed, disk and share records. The verified ISO cache is shared across VMs in the chosen root. The persisted identity fixes the libvirt URI and guest username for an existing VM. Explicit configuration conflicts fail, and the domain UUID and original disk inode are verified for every ownership-sensitive operation. Keep the data root stable while the domain exists.
+
+Additional JSON/Python fields include `guest_user`, `xubuntu_series`, `timezone`, `locale`, `keyboard_layout`, `keyboard_variant`, `memory_mb`, `vcpus`, `disk_size_gb`, `ready_timeout`, `install_timeout`, `guest_packages` and `post_install_script`. See the bundled application configuration schema. Resource overrides supply `packages_list`, `host_packages_list` and `default_network.xml`.
+
+## Guest customization
+
+The default guest includes SSH, the QEMU guest agent, Python, sudo and SPICE integration. It uses a dedicated SSH key and disables SSH password authentication. The guest account has passwordless sudo inside the disposable VM. The randomly generated GUI password is stored in the private `state/guest.password` file for local console use.
+
+```bash
+vm_factory create custom --guest-package git --guest-package ripgrep --post-install-script examples/custom_guest.sh
+```
+
+Or pass `guest_packages=["git", "ripgrep"]` and `post_install_script=Path("examples/custom_guest.sh")` in Python. Additional packages are installed by the unattended installer. The optional local script is copied into the guest and executed once with Bash as root during cloud-init. Its nonzero exit causes provisioning to fail. Cloud-init and the success marker must both indicate success before readiness. Script output is available in the guest cloud-init log. Failed installs are retained for diagnosis and explicit replacement.
+
+## Sharing
+
+Shares are mounted under `/home/vmuser/workspace/ALIAS` (adjust for a custom guest user). They export the actual host directory read-write with numeric Unix ownership preserved. For ordinary access, match the host user's UID/GID to the guest user's (normally 1000:1000). Guest changes affect host files immediately. Multiple distinct paths and aliases with spaces are supported. Repeat an attachment to recover a missing device or mount. Shares are live devices, restored automatically by `start()` after shutdown or reboot. After a restart outside VM Factory, repeat attach or run `start` to reconcile.
+
+Detach unmounts only the guest virtiofs device. A failed detach leaves the share record pending. Retry detach before reattaching. Destruction removes the owned domain before deleting tracking records. No host bind mounts are created and neither operation removes shared host data.
+
+## Troubleshooting
+
+- For libvirt connection errors, check `systemctl status libvirtd`, `virsh -c qemu:///system list --all`, group membership and sudo authorization.
+- For installation problems, inspect `sudo virsh console NAME` or open the guest in virt-viewer. A finite installer timeout covers failures that leave the installer running.
+- If the guest fails readiness, check its console and `sudo cloud-init status --long` / `/var/log/cloud-init-output.log` inside the VM.
+- ISO cache contents are checked against SHA256SUMS on every use. Remove a corrupt cached ISO manually before retrying.
+- Ownership errors require inspecting the domain UUID, stored identity and disk. Preserve identity records when diagnosing a conflict. An interruption between exclusive disk creation and identity persistence can require manual examination of the untracked disk.
+- If a share is busy, stop processes using it inside the guest and retry detach. If the guest reports an existing mount or nonempty target, inspect the guest mount path before retrying.
+
+## Manual end-to-end verification (disposable VM)
+
+On an Arch Linux KVM host with the prerequisites above, run these steps as a normal user. Use a fresh name and data directory. The explicit destroy confirmation is appropriate only for this disposable test.
+
+```bash
+export VM_FACTORY_DATA_DIR="$(mktemp -d)"
+host_share="$(mktemp -d)"
+printf 'keep me\n' > "$host_share/sentinel.txt"
+vm_factory create vm-factory-smoke
+vm_factory status vm-factory-smoke
+vm_factory ssh vm-factory-smoke -- uname -a
+vm_factory share attach vm-factory-smoke "$host_share" --alias 'test share'
+vm_factory ssh vm-factory-smoke -- cat '/home/vmuser/workspace/test share/sentinel.txt'
+vm_factory share status vm-factory-smoke
+vm_factory share detach vm-factory-smoke 'test share'
+test "$(cat "$host_share/sentinel.txt")" = 'keep me'
+vm_factory shutdown vm-factory-smoke
+# Wait for "shut off" using status, then restart.
+vm_factory start vm-factory-smoke
+vm_factory share attach vm-factory-smoke "$host_share" --alias 'test share'
+vm_factory destroy vm-factory-smoke --yes
+test "$(cat "$host_share/sentinel.txt")" = 'keep me'
+```
+
+## Development and attribution
+
+Run `tox` (tox 4) for the full Python 3.11–3.14, pytest, formatting, typing, installed CLI and Sphinx checks. Focus tests with `tox -e pytest -- tests/test_provision.py`. Build a wheel and sdist using `python -m build`. Tests use fake command runners and temporary files.
+
+GPLv3. Copyright (C) 2024 Torsten Wylegala (twyleg). Initialized using [template_project_python at 1a7855da288716919a68dbdc1e3c5d603368e9ca](https://github.com/twyleg/template_project_python/tree/1a7855da288716919a68dbdc1e3c5d603368e9ca). VM provisioning, lifecycle, system and share behavior adapted from [agent_worker at 98e365f864bc4e454c0551447782732bc3f66100](https://github.com/twyleg/agent_worker/tree/98e365f864bc4e454c0551447782732bc3f66100). The root contributor guidance is adapted from [agent_worker_service at e9c760d103da506f115911a21c60efe58e15ce09](https://github.com/twyleg/agent_worker_service/blob/e9c760d103da506f115911a21c60efe58e15ce09/AGENTS.md).

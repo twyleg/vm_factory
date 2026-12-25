@@ -1,0 +1,5 @@
+openssh-server
+qemu-guest-agent
+python3
+sudo
+spice-vdagent
