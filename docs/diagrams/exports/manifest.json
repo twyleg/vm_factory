@@ -1,0 +1,42 @@
+{
+  "architecture": {
+    ".drawio": "9d6abbee9a2972cb14c024b7f1d36a7d2705c70a5a9295f613d2f917197f3430",
+    ".svg": "3dae1d7b5166aefa85b1ea7b2fbbe4e450f890cf78d7e44518d5ad20da834456"
+  },
+  "create": {
+    ".drawio": "ee16566f1fd761ee6548bfcd02b0615570e7946c65fbd0694542e0298e3e5558",
+    ".svg": "d317b700f5b7b3cf9330461f109f0f757b9073dc6d56bee5bac43e9337f95725"
+  },
+  "destruction": {
+    ".drawio": "b1495f5d6f72d4a9a4d5fb3e2dbf7cc946f41d5470cb845a3e866f9982878aef",
+    ".svg": "6d656f19e92a824a97f625ae0ce29b27a3ca3d6b243f4fd57869321c8be85229"
+  },
+  "lifecycle": {
+    ".drawio": "c5889f4ce5f48eaf8986c06afe937ee2fae35f6e5d198ebd72ae2e634835ca4d",
+    ".svg": "8976105e57742aee6c6bc826af60669f1ca9497708bbe4b553bdf00be2026d2e"
+  },
+  "provisioning": {
+    ".drawio": "0f3d7b8a7f51bdfd88bcd559426123518f291b7cb83a3399218ac3bb1cc46637",
+    ".svg": "1922f86680db9397749339094b00944b56faf1dd5cbd174aeb14295030f48ac9"
+  },
+  "readiness": {
+    ".drawio": "25cbc5e81a219258b665037c0f70cecae3fbdf3ec01a83c37d88942562d9d59a",
+    ".svg": "ecf1d762d74fb1c69e6bc76b6f02ce95f6e6646bd4665125bacaa503b97963c1"
+  },
+  "share-detach": {
+    ".drawio": "f8472a3e905d69177cb00faed5b8c80614951b484e1816cbd36c3d4562bd4355",
+    ".svg": "be29d3e171a4f3ffd84ce2ddf531620fe23932a5db3b2bdb7b2d3530c7381253"
+  },
+  "sharing": {
+    ".drawio": "cffad192af0b3a5a3b139e1496362b04ef6e342282c2fcb2c1929b7f697d63e0",
+    ".svg": "08f688c9eca6344fe112bbb36ed53fe12e1036f1c9f4f66677cd174be137e15d"
+  },
+  "sharing-status": {
+    ".drawio": "8dcd14371b5d89646c7ec4d56d1f5fa0732b651f2a359b6798566db3f209b5b0",
+    ".svg": "3d8434b2b134684bd66f2a17eceb7a8c8724810d3c570353184c8a087c9eb73a"
+  },
+  "ssh": {
+    ".drawio": "b16913d809d5f4aac83b1c46d0ffa2f0003b9dc31c692ec2d65c90229c5ed487",
+    ".svg": "aa1066e05a1006390b695517e23cbb277eb9beceb627c17ec2fb647488beb66a"
+  }
+}

@@ -9,6 +9,7 @@ SOURCEDIR     = src
 BUILDDIR      = build
 
 DRAWIO        = drawio
+PYTHON        ?= python
 
 
 
@@ -16,12 +17,11 @@ DRAWIO        = drawio
 help:
 	@$(SPHINXBUILD) -M help "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
-.PHONY: help Makefile
+.PHONY: help Makefile drawio
 
 
 drawio:
-	${DRAWIO} -x -f svg -o src/_static/drawio/export src/_static/drawio
-	${DRAWIO} -x -f png -o src/_static/drawio/export src/_static/drawio
+	$(PYTHON) diagram_tools.py export --drawio "$(DRAWIO)"
 
 
 # Catch-all target: route all unknown targets to Sphinx using the new

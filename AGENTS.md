@@ -31,6 +31,15 @@ Apply Robert C. Martin’s Clean Code principles pragmatically. Prefer code that
 - Export selected host directories directly through virtiofs. Never delete host share data or unmount the original host directory. Check device ownership and guest mount identity before detaching.
 - Preserve existing public API contracts and persisted state. Document intentional changes and migration.
 
+## Developer documentation
+
+- Treat developer documentation as part of the implementation. Update the corresponding Sphinx pages under `docs/src/development/` for changes to behavior, configuration, persistent state or failure handling.
+- Update affected activity diagrams when program flow changes. Document new nontrivial workflows with concise activity diagrams where they improve understanding.
+- Keep descriptions accurate to the current source, and update source references when methods or types are renamed, moved or removed.
+- Native uncompressed draw.io files under `docs/diagrams/` are authoritative. Use stable fully qualified Python symbol links. Regenerate matching SVGs and the export manifest with `python docs/diagram_tools.py export`; never edit generated SVGs manually.
+- Include documentation and diagram changes in the same commit or PR as the corresponding implementation changes.
+- Run `tox -e docs` before considering a task complete. Report any documentation checks that could not be performed. The generated HTML is in `docs/build/html/`. The guide's documentation maintenance page describes editing, export, preview and link validation.
+
 ## Verification
 
 Read the relevant code and tests before editing. For bug fixes, reproduce the failure with a regression test when practical. Test observable behavior, including the failure path, using fake command runners and temporary files.

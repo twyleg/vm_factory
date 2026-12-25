@@ -2,6 +2,7 @@ include README.md LICENSE AGENTS.md tox.ini vm_factory_config.json
 graft vm_factory
 graft examples
 graft docs
+prune docs/build
 graft tests
 graft scripts
 recursive-exclude * *.py[co]

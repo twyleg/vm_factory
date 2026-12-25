@@ -164,6 +164,12 @@ tox -e pytest -- tests/test_provision.py
 tox -e lint,type,cli,docs
 ```
 
+For implementation walkthroughs, see the [Sphinx developer guide](docs/src/development/index.rst).
+Run `tox -e docs` and open `docs/build/html/index.html` in a browser.
+The guide includes clickable activity diagrams and source links. See
+[documentation maintenance](docs/src/development/documentation.rst) for
+editing, exporting and validating native draw.io diagrams.
+
 Build and validate the wheel and source distribution locally.
 
 ```bash
