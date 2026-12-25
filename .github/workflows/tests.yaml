@@ -1,11 +1,12 @@
-name: tests
-run-name: tests
+name: Tests
+
 on:
-  workflow_call:
   push:
-    branches:
-      - "**"
   pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   checks:

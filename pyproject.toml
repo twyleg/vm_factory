@@ -32,7 +32,11 @@ vm_factory = "vm_factory.main:main"
 test = ["pytest>=8.3,<10"]
 lint = ["black>=24.8", "ruff"]
 type = ["mypy>=1.11", "types-PyYAML"]
-docs = ["sphinx>=7.4", "sphinx-rtd-theme>=2"]
+docs = [
+    "sphinx>=7.4",
+    "sphinx-rtd-theme>=2",
+    "sphinx-autobuild"
+]
 dev = [
     "vm-factory[test,lint,type,docs]",
     "tox>=4,<5",
