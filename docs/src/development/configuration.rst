@@ -27,10 +27,17 @@ merges settings in increasing precedence.
    ``vm_factory_config.json`` / ``.vm_factory_config.json`` in the current
    directory, then home. :source:`vm_factory.settings.read_config` validates
    against the bundled JSON schema.
-3. ``VM_FACTORY_<FIELD>`` environment variables (uppercase, except name).
+3. Guest settings from an explicitly selected local recipe (see :ref:`recipes`).
+4. ``VM_FACTORY_<FIELD>`` environment variables (uppercase, except name and recipe).
    Guest package names are parsed with shell-style quoting.
-4. Non-None :class:`vm_factory.VirtualMachineConfig` values, including the
+5. Non-None :class:`vm_factory.VirtualMachineConfig` values, including the
    values populated by the CLI. The VM name comes from this input.
+
+With a recipe, :source:`vm_factory.settings.configuration_values` combines
+additional guest packages from the application config, recipe, environment
+and explicit input in that order, dropping duplicates. Provisioning combines
+these with mandatory packages. Without a recipe, the highest-priority
+additional package list takes precedence.
 
 The default data directory is an existing local ``.data`` directory, otherwise
 ``$XDG_DATA_HOME/vm-factory`` or ``~/.local/share/vm-factory``. Paths are
@@ -99,7 +106,8 @@ The following example uses the name ``development``. See
 
 ``guest.password``, ``autoinstall/``
    Private console password and cloud-init seed, including the password hash
-   and optional script. Creation regenerates these. Keep their contents private.
+   and optional script or recipe archive. Creation regenerates these. Keep their
+   contents private. The recipe source path is not part of the persisted identity.
 
 ``shares/``
    Private per-export JSON records keyed by the SHA256 of the canonical

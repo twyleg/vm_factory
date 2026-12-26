@@ -18,7 +18,7 @@
             <mxGeometry as="geometry" x="380" y="160" width="260" height="70" />
           </mxCell>
         </UserObject>
-        <UserObject id="config" label="Configuration and paths&#10;Settings" link="https://source.invalid/vm_factory.settings.Settings">
+        <UserObject id="config" label="Settings, recipe and paths&#10;Settings" link="https://source.invalid/vm_factory.settings.Settings">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="40" y="160" width="260" height="70" />
           </mxCell>

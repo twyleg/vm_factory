@@ -38,9 +38,13 @@ minimal Xubuntu source, locale, keyboard, timezone, SSH key and package list.
 The default packages include OpenSSH, QEMU guest agent, Python and sudo;
 additional validated packages come from ``guest_packages``.
 On first boot cloud-init writes the guest helper and sudoers file, then runs
-Bash with ``-ec`` as root. It creates the workspace, starts the agent,
-runs the optional script, and touches ``/var/lib/vm-factory-ready`` only
-after those commands succeed. A script error stops the sequence.
+Bash with ``-ec`` as root. It creates the workspace and starts the agent.
+:source:`vm_factory.provision.add_recipe_seed` adds commands to extract any
+recipe archive in a private directory and execute its setup script there.
+The optional standalone post-install script uses the same first-boot sequence
+and is mutually exclusive with recipe setup. The sequence touches
+``/var/lib/vm-factory-ready`` only after those commands succeed. A script
+error stops the sequence. See :ref:`recipes`.
 
 Readiness
 ---------
@@ -82,6 +86,7 @@ Tests
 -----
 
 * :source:`Generic seed and customization <tests.test_provision.test_autoinstall_generic_and_customization>`
+* :source:`Recipe first boot and marker failure <tests.test_recipes.test_first_boot_seed_and_setup_failure>`
 * :source:`Prompt provisioning failure <tests.test_provision.test_provisioning_failure_is_immediate>`
 * :source:`Readiness retries and time bounds <tests.test_provision.test_wait_retries_and_bounds_each_command>`
 * :source:`Installer failure <tests.test_provision.test_failed_installer_is_reported_without_readiness>`

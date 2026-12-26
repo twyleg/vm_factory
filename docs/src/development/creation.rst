@@ -27,6 +27,8 @@ Entry and ownership
   :source:`vm_factory.main.Application.vm` to construct the configuration and
   VM. The constructor loads settings. CLI replacement confirmation happens
   before the library call unless ``--yes`` was specified.
+  An explicitly selected recipe is loaded and completely read here, before
+  confirmation, privileged operations or destruction. See :ref:`recipes`.
 * :source:`vm_factory.provision.Provisioner.create` reads the package list and
   optional script, makes the state directory private and checks the host.
   Package installation requires explicit opt-in.
@@ -63,6 +65,7 @@ Tests
 -----
 
 * :source:`CLI dispatch <tests.test_cli.test_create_dispatch>`
+* :source:`Invalid recipe preserves VM and snapshots <tests.test_recipes.test_invalid_recipe_preserves_vm_and_snapshots>`
 * :source:`Creation and explicit replacement <tests.test_provision.test_create_without_implicit_package_install>`
 * :source:`Opt-in host installation <tests.test_provision.test_host_package_installation_is_opt_in>`
 * :source:`Verified ISO cache <tests.test_provision.test_latest_cached_iso_verified>`

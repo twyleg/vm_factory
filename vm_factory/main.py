@@ -55,6 +55,7 @@ class Application(SubcommandApplication):
             create.add_argument(f"--{option}", type=int)
         create.add_argument("--guest-package", dest="guest_packages", action="append", help="Additional guest package (repeatable)")
         create.add_argument("--post-install-script", type=Path)
+        create.add_argument("--recipe", type=Path, help="Local recipe directory containing recipe.json")
         create.add_argument("--replace", action="store_true", help="Destroy and replace an owned VM, including snapshots")
         create.add_argument("--yes", "-y", action="store_true", help="Confirm replacement")
         create.add_argument("--install-host-packages", action="store_true", help="Explicitly install Arch host packages using pacman")
@@ -103,6 +104,7 @@ class Application(SubcommandApplication):
             install_timeout=getattr(args, "install_timeout", None),
             guest_packages=getattr(args, "guest_packages", None),
             post_install_script=getattr(args, "post_install_script", None),
+            recipe=getattr(args, "recipe", None),
         )
         return VirtualMachine(config, config_path=getattr(args, "config", None))
 

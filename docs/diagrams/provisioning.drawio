@@ -46,12 +46,12 @@
             <mxGeometry as="geometry" x="40" y="650" width="330" height="60" />
           </mxCell>
         </UserObject>
-        <UserObject id="cloud" label="cloud-init writes sudoers, helper&#10;and optional script" link="https://source.invalid/vm_factory.provision.autoinstall">
+        <UserObject id="cloud" label="cloud-init writes helper, sudoers&#10;and script or recipe archive" link="https://source.invalid/vm_factory.provision.autoinstall">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#e8f5e9;strokeColor=#3a7950;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="450" y="650" width="330" height="65" />
           </mxCell>
         </UserObject>
-        <UserObject id="commands" label="Run Bash -ec as root&#10;Workspace, agent, optional script" link="https://source.invalid/vm_factory.provision.autoinstall">
+        <UserObject id="commands" label="Run Bash -ec as root&#10;Workspace, agent, recipe or script" link="https://source.invalid/vm_factory.provision.autoinstall">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#e8f5e9;strokeColor=#3a7950;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="450" y="755" width="330" height="65" />
           </mxCell>
