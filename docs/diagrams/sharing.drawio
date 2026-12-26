@@ -1,0 +1,164 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="sharing" name="Sharing">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="900" pageHeight="1400" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="initial" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="188" y="10" width="24" height="24" />
+        </mxCell>
+        <UserObject id="attach" label="Public attach operation&#10;VirtualMachine.attach_share()" link="https://source.invalid/vm_factory.vm.VirtualMachine.attach_share">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="65" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="validate" label="Lock VM; require running domain&#10;Shares.attach()" link="https://source.invalid/vm_factory.shares.Shares.attach">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="155" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="share" label="Resolve path, alias and tag&#10;Share.create()" link="https://source.invalid/vm_factory.shares.Share.create">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="245" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="existing" value="Path or alias already&#10;tracked?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="335" width="240" height="90" />
+        </mxCell>
+        <mxCell id="same" value="Same path and alias?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="470" y="335" width="240" height="90" />
+        </mxCell>
+        <mxCell id="conflict" value="Reject conflicting alias/path" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="465" width="260" height="60" />
+        </mxCell>
+        <UserObject id="save" label="Persist share before hotplug&#10;Shares.save()" link="https://source.invalid/vm_factory.shares.Shares.save">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="465" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="attach2" label="Reconcile tracked share&#10;Shares._attach()" link="https://source.invalid/vm_factory.shares.Shares._attach">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="555" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="valid" value="Host path available and&#10;not pending detach?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="650" width="240" height="90" />
+        </mxCell>
+        <mxCell id="invalid" value="Reject; retry detach or&#10;restore host directory" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="665" width="260" height="60" />
+        </mxCell>
+        <UserObject id="live" label="Inspect live virtiofs device&#10;Shares.live_export()" link="https://source.invalid/vm_factory.shares.Shares.live_export">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="785" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="present" value="Matching export exists?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="875" width="240" height="85" />
+        </mxCell>
+        <UserObject id="hotplug" label="Generate XML and attach --live&#10;Shares.xml()" link="https://source.invalid/vm_factory.shares.Shares.xml">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="460" y="885" width="260" height="65" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="guest" label="SSH guest mount helper&#10;Shares.guest()" link="https://source.invalid/vm_factory.shares.Shares.guest">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="1005" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="mount" label="Verify target and mount virtiofs&#10;mount()" link="https://source.invalid/vm_factory.guest.project.mount">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#e8f5e9;strokeColor=#3a7950;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="460" y="1005" width="260" height="60" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="status" label="Return mounted share status&#10;ShareStatus" link="https://source.invalid/vm_factory.shares.ShareStatus">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="40" y="1115" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="retry" value="Failure: record remains;&#10;repeat attach to reconcile" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="1115" width="260" height="60" />
+        </mxCell>
+        <mxCell id="end" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;shape=doubleEllipse;fillColor=#ffffff;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="188" y="1205" width="24" height="24" />
+        </mxCell>
+        <mxCell id="edge1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="initial" target="attach">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="attach" target="validate">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="validate" target="share">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="share" target="existing">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge5" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="existing" target="same">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge6" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="same" target="conflict">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge7" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="existing" target="save">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge8" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0;exitY=0.8;entryX=1;entryY=0.5;" edge="1" parent="1" source="same" target="attach2">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="410" y="407" />
+              <mxPoint x="410" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="save" target="attach2">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="attach2" target="valid">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge11" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="valid" target="invalid">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge12" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="valid" target="live">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="live" target="present">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge14" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="present" target="hotplug">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge15" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="present" target="guest">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0;exitY=0.75;entryX=1;entryY=0.25;" edge="1" parent="1" source="hotplug" target="guest">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="410" y="934" />
+              <mxPoint x="410" y="1020" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="guest" target="mount">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge18" value="Success" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="mount" target="status">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="525" y="1090" />
+              <mxPoint x="410" y="1090" />
+              <mxPoint x="410" y="1145" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge19" value="Failure" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="mount" target="retry">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="status" target="end">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
