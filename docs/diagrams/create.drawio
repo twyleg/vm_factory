@@ -26,7 +26,7 @@
             <mxGeometry as="geometry" x="450" y="160" width="320" height="60" />
           </mxCell>
         </UserObject>
-        <UserObject id="settings" label="Resolve settings and identity&#10;Settings.load()" link="https://source.invalid/vm_factory.settings.Settings.load">
+        <UserObject id="settings" label="Resolve recipe, settings and identity&#10;Settings.load()" link="https://source.invalid/vm_factory.settings.Settings.load">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="80" y="250" width="320" height="60" />
           </mxCell>
@@ -106,7 +106,7 @@
             <mxGeometry as="geometry" x="80" y="1390" width="320" height="60" />
           </mxCell>
         </UserObject>
-        <UserObject id="seed" label="Write private cloud-init seed&#10;autoinstall()" link="https://source.invalid/vm_factory.provision.autoinstall">
+        <UserObject id="seed" label="Write private seed and recipe archive&#10;autoinstall()" link="https://source.invalid/vm_factory.provision.autoinstall">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="80" y="1480" width="320" height="60" />
           </mxCell>

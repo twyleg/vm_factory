@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="recipes" name="Recipes">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="900" pageHeight="1400" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="initial" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="248" y="10" width="24" height="24" />
+        </mxCell>
+        <mxCell id="selected" value="Explicit recipe path?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="130" y="60" width="260" height="80" />
+        </mxCell>
+        <UserObject id="read" label="Read recipe.json and validate&#10;Recipe.load()" link="https://source.invalid/vm_factory.recipe.Recipe.load">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="175" width="360" height="65" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="archive" label="Read setup and resource tree, if present&#10;add_resources()" link="https://source.invalid/vm_factory.recipe.add_resources">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="280" width="360" height="65" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="invalid" value="Invalid or unreadable recipe&#10;Raise ValueError" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="490" y="225" width="260" height="65" />
+        </mxCell>
+        <UserObject id="merge" label="Merge config, recipe and overrides&#10;configuration_values()" link="https://source.invalid/vm_factory.settings.configuration_values">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="425" width="360" height="70" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="conflict" value="Recipe setup and effective&#10;post-install script?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="115" y="535" width="290" height="100" />
+        </mxCell>
+        <mxCell id="reject" value="Reject conflicting scripts&#10;Raise ValueError" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="490" y="550" width="260" height="70" />
+        </mxCell>
+        <UserObject id="identity" label="Validate settings and identity&#10;Settings.load()" link="https://source.invalid/vm_factory.settings.Settings.load">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="675" width="360" height="65" />
+          </mxCell>
+        </UserObject>
+        <UserObject id="ready" label="Continue with VM creation&#10;VirtualMachine.create()" link="https://source.invalid/vm_factory.vm.VirtualMachine.create">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="780" width="360" height="65" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="final" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;shape=doubleEllipse;fillColor=#ffffff;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="248" y="885" width="24" height="24" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="initial" target="selected">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="selected" target="read">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="selected" target="merge">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="35" y="100" />
+              <mxPoint x="35" y="460" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="read" target="archive">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5" value="Error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="read" target="invalid">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6" value="Error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="archive" target="invalid">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="archive" target="merge">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="merge" target="conflict">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e9" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="conflict" target="reject">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e10" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="conflict" target="identity">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="identity" target="ready">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ready" target="final">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

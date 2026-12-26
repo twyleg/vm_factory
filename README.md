@@ -74,8 +74,9 @@ Settings are resolved in increasing precedence.
 
 1. Built-in defaults (8 GiB RAM, 4 vCPUs, 50 GiB disk, user `vmuser`, Xubuntu 26.04, UTC, US keyboard, 900-second readiness and 7200-second installer timeout).
 2. The first `vm_factory_config.json` or `.vm_factory_config.json` in the current directory or home directory. Supply `--config PATH` (Python `config_path=Path(...)`) to select a JSON file explicitly.
-3. Environment variables named `VM_FACTORY_<FIELD>` in uppercase, for example `VM_FACTORY_DATA_DIR`, `VM_FACTORY_LIBVIRT_URI`, `VM_FACTORY_READY_TIMEOUT`, `VM_FACTORY_GUEST_USER` and `VM_FACTORY_GUEST_PACKAGES` (space-separated package names).
-4. Explicit CLI options or non-None fields of `VirtualMachineConfig`.
+3. Guest settings from an explicitly selected local recipe, when present.
+4. Environment variables named `VM_FACTORY_<FIELD>` in uppercase, for example `VM_FACTORY_DATA_DIR`, `VM_FACTORY_LIBVIRT_URI`, `VM_FACTORY_READY_TIMEOUT`, `VM_FACTORY_GUEST_USER` and `VM_FACTORY_GUEST_PACKAGES` (space-separated package names).
+5. Explicit CLI options or non-None fields of `VirtualMachineConfig`.
 
 The data root defaults to an existing local `.data` directory, otherwise `$XDG_DATA_HOME/vm-factory` or `~/.local/share/vm-factory`. Each name has a separate `vms/NAME/` directory, private state, lock, SSH key, known hosts, password, seed, disk and share records. The verified ISO cache is shared across VMs in the chosen root. The persisted identity fixes the libvirt URI and guest username for an existing VM. Explicit configuration conflicts fail, and the domain UUID and original disk inode are verified for every ownership-sensitive operation. Keep the data root stable while the domain exists.
 
@@ -90,6 +91,107 @@ vm_factory create custom --guest-package git --guest-package ripgrep --post-inst
 ```
 
 Or pass `guest_packages=["git", "ripgrep"]` and `post_install_script=Path("examples/custom_guest.sh")` in Python. Additional packages are installed by the unattended installer. The optional local script is copied into the guest and executed once with Bash as root during cloud-init. Its nonzero exit causes provisioning to fail. Cloud-init and the success marker must both indicate success before readiness. Script output is available in the guest cloud-init log. Failed installs are retained for diagnosis and explicit replacement.
+
+## Local VM recipes
+
+A recipe bundles reusable VM settings and optional provisioning inputs in a local directory. Keep application-specific recipes in the corresponding application's repository.
+
+```text
+my-recipe/
+├── recipe.json       # Required, may contain {}
+├── setup.sh          # Optional
+└── files/            # Optional, copied recursively
+    └── config/
+        └── example.conf
+```
+
+For example, `recipe.json` can contain:
+
+```json
+{
+  "guest_user": "developer",
+  "memory_mb": 8192,
+  "vcpus": 4,
+  "disk_size_gb": 50,
+  "guest_packages": ["git", "curl"]
+}
+```
+
+The supported fields are `memory_mb`, `vcpus`, `disk_size_gb`, `guest_user`, `xubuntu_series`, `timezone`, `locale`, `keyboard_layout`, `keyboard_variant`, `ready_timeout`, `install_timeout` and `guest_packages`. Unknown properties, including host paths, connection settings and VM names, are rejected. The configuration order above applies. With a recipe, mandatory packages and additional packages from the application configuration, recipe, environment and explicit options are combined in that order, with duplicates removed. Without a recipe, the highest-priority additional package list wins as before.
+
+Create multiple independently owned VMs from the same recipe, optionally overriding individual settings:
+
+```bash
+vm_factory create worker-01 --recipe ./my-recipe
+vm_factory create worker-02 --recipe ./my-recipe --vcpus 8 --guest-package vim
+```
+
+```python
+from pathlib import Path
+from vm_factory import VirtualMachine, VirtualMachineConfig
+
+vm = VirtualMachine(VirtualMachineConfig("worker-03", recipe=Path("my-recipe"), memory_mb=16384))
+vm.create()
+```
+
+Relative recipe paths are selected from the current directory and `~` and absolute paths are supported. Contents are always read relative to that recipe directory. Only `recipe.json`, `setup.sh` and `files/` are used. Nested directories, spaces and binary files are supported. Symbolic links and special files in recipe inputs are rejected.
+
+After the installer adds packages, cloud-init extracts the resource files into the private root-owned directory `/var/lib/vm-factory/recipe/`. If `setup.sh` exists, it runs there as root using Bash, with `VM_FACTORY_GUEST_USER` and `VM_FACTORY_GUEST_HOME` set to the effective username and home directory. For example:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+install -D -m 0644 files/config/example.conf /etc/example.conf
+echo "Provisioned for $VM_FACTORY_GUEST_USER"
+```
+
+Review recipes before using them. Their setup scripts are trusted guest provisioning code. Keep secrets out of recipes and protect the private host seed and guest resources. The complete recipe is validated and read before privileged operations or replacement, and an effective `post_install_script` conflicts with a recipe's `setup.sh`. A failed setup leaves the VM available for diagnosis using `sudo cloud-init status --long` and `/var/log/cloud-init-output.log` in the guest. The success marker is created only after setup succeeds.
+
+Recipes are read during VM construction for creation or explicit replacement. Ordinary commands select the existing VM by name and data root and need no recipe path. The source directory may be moved or removed after provisioning. Restart and snapshot restore use the existing guest state without rerunning setup.
+
+### Disposable-VM recipe smoke test
+
+On an Arch Linux host with the prerequisites above, run the following in Bash with a fresh VM name and data root. The recipe installs packages, copies a nested file and records each setup invocation inside the guest.
+
+```bash
+recipe_dir=$(mktemp -d)
+data_dir=$(mktemp -d)
+mkdir -p "$recipe_dir/files/config"
+cat > "$recipe_dir/recipe.json" <<'EOF'
+{
+  "memory_mb": 4096,
+  "vcpus": 2,
+  "disk_size_gb": 30,
+  "guest_packages": ["git", "ripgrep"]
+}
+EOF
+printf 'recipe smoke test\n' > "$recipe_dir/files/config/example.conf"
+cat > "$recipe_dir/setup.sh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+test "$VM_FACTORY_GUEST_HOME" = "/home/$VM_FACTORY_GUEST_USER"
+install -D -m 0644 files/config/example.conf /etc/example.conf
+echo setup >> /var/lib/vm-factory/recipe-runs
+EOF
+
+vm_factory --data-dir "$data_dir" create recipe-smoke --recipe "$recipe_dir"
+sudo virsh -c qemu:///system dominfo recipe-smoke
+vm_factory --data-dir "$data_dir" ssh recipe-smoke -- lsblk
+vm_factory --data-dir "$data_dir" ssh recipe-smoke -- dpkg-query -W git ripgrep
+vm_factory --data-dir "$data_dir" ssh recipe-smoke -- cat /etc/example.conf
+vm_factory --data-dir "$data_dir" ssh recipe-smoke -- sudo wc -l /var/lib/vm-factory/recipe-runs
+vm_factory --data-dir "$data_dir" shutdown recipe-smoke --wait
+vm_factory --data-dir "$data_dir" start recipe-smoke
+vm_factory --data-dir "$data_dir" ssh recipe-smoke -- sudo wc -l /var/lib/vm-factory/recipe-runs
+rm -r -- "$recipe_dir"
+vm_factory --data-dir "$data_dir" list
+vm_factory --data-dir "$data_dir" shutdown recipe-smoke --wait
+vm_factory --data-dir "$data_dir" start recipe-smoke
+vm_factory --data-dir "$data_dir" ssh recipe-smoke -- cat /etc/example.conf
+vm_factory --data-dir "$data_dir" destroy recipe-smoke --yes
+```
+
+Check for 4096 MiB RAM, 2 vCPUs and a 30 GiB disk, installed packages, the text `recipe smoke test` and a line count of one before and after restart. The guest should remain usable after the recipe is removed.
 
 ## Sharing
 

@@ -34,6 +34,55 @@ Use the Python API for scripted workflows:
 .. literalinclude:: ../../examples/example.py
    :language: python
 
+Local VM recipes
+----------------
+
+A local recipe is a directory containing a required ``recipe.json``, an
+optional ``setup.sh`` and an optional ``files/`` resource tree. It can be
+reused for multiple VM names. A minimal recipe might contain:
+
+.. code-block:: json
+
+   {
+       "memory_mb": 8192,
+       "vcpus": 4,
+       "guest_packages": ["git", "curl"]
+   }
+
+Create VMs with the CLI or Python API, applying optional overrides:
+
+.. code-block:: console
+
+   $ vm_factory create worker-01 --recipe ./my-recipe
+   $ vm_factory create worker-02 --recipe ./my-recipe --vcpus 8 --guest-package vim
+
+.. code-block:: python
+
+   from pathlib import Path
+   from vm_factory import VirtualMachine, VirtualMachineConfig
+
+   vm = VirtualMachine(VirtualMachineConfig("worker-03", recipe=Path("my-recipe")))
+   vm.create()
+
+Recipe settings override application configuration. Environment variables
+and explicit options override recipe settings. When a recipe is selected,
+additional packages from all configuration layers are combined with the
+mandatory packages, preserving order and removing duplicates.
+
+After packages are installed, cloud-init copies the resources into
+``/var/lib/vm-factory/recipe/`` and executes ``setup.sh`` once with Bash as
+root in that directory. The script receives ``VM_FACTORY_GUEST_USER`` and
+``VM_FACTORY_GUEST_HOME``. A recipe setup and an effective post-install script
+are mutually exclusive. Setup failure prevents readiness and retains the VM
+for diagnosis using ``cloud-init status --long`` and the guest's
+``/var/log/cloud-init-output.log``.
+
+Review recipe scripts before use and keep secrets out of resource files.
+Only explicitly selected local recipes are loaded. The source directory
+can be removed once the VM is created. See :ref:`recipes` for the supported
+fields, validation and resource handling, and the README for a complete
+recipe and manual smoke test.
+
 
 Offline recovery points
 -----------------------

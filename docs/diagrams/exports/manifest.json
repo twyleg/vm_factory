@@ -1,11 +1,11 @@
 {
   "architecture": {
-    ".drawio": "6b84664763a5969e1ab0bb263f833ad83759c5ecffd1c46f36dcc71bdb6d374e",
-    ".svg": "2bfaeb0c8403bd58629601be4c56228ab3bed4b8395e4b0afefe6ca56551c2d9"
+    ".drawio": "eade5d18362d7d6124abc5437526cb7b247b7fc7a4ec9f416ecc5679dc6ef68d",
+    ".svg": "c5862002289b4e5b1fb8574edc52bd59e61c8bfa1f2394ac6e6d0b2e0cbda1b3"
   },
   "create": {
-    ".drawio": "c9b393c9752f0f9ed66c3277d1d8430c5f1acb084c0984e5db27d7c5ad08a09a",
-    ".svg": "2f4c462e2c5ee1faf2424b5ca02d824469a5520ce897efcd300e5a9a6c9d1b30"
+    ".drawio": "c26eeeb8b25f29b6c29790a6aaf4030b21c36b95e75b945e88908163c0440dff",
+    ".svg": "3729529571e8a04beaa5e94b669eff11f80ac7a693fe5ea946a94ac4e9c6c06f"
   },
   "destruction": {
     ".drawio": "d7f8f0197480a7aaa5cedb771354499fbe94939474b3eaa07271a0c6c586390d",
@@ -16,12 +16,16 @@
     ".svg": "3dacb6379b92eac9cd0b9ea888041f9de3df5ee8dbb6b94d30ec0f4def9e1e59"
   },
   "provisioning": {
-    ".drawio": "0f3d7b8a7f51bdfd88bcd559426123518f291b7cb83a3399218ac3bb1cc46637",
-    ".svg": "1922f86680db9397749339094b00944b56faf1dd5cbd174aeb14295030f48ac9"
+    ".drawio": "affe5b0491d9292773dccf1aef2cbb7d8ca95b2ca2083cd0caaa65504bd1f03e",
+    ".svg": "ff5b06517b6e0bdabbdcd598d20b2d737d11545d83cadc6aa735bef971976ff1"
   },
   "readiness": {
     ".drawio": "25cbc5e81a219258b665037c0f70cecae3fbdf3ec01a83c37d88942562d9d59a",
     ".svg": "ecf1d762d74fb1c69e6bc76b6f02ce95f6e6646bd4665125bacaa503b97963c1"
+  },
+  "recipes": {
+    ".drawio": "82e52fa8904b15d8b970149b8a37e3c3c5f8772645ddadb1a315cf8f432b0c98",
+    ".svg": "7cb083b8469a5fe6810ddd2091cfe81220cb9dcb5787c76d65a7b4d8fb018d5c"
   },
   "share-detach": {
     ".drawio": "f8472a3e905d69177cb00faed5b8c80614951b484e1816cbd36c3d4562bd4355",

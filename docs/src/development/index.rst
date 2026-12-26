@@ -13,6 +13,7 @@ represent decisions. Red boxes identify rejected or failed paths.
    architecture
    configuration
    creation
+   recipes
    provisioning
    lifecycle
    ssh

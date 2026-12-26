@@ -22,19 +22,13 @@ from typing import Any
 
 import yaml
 
-from vm_factory.settings import Identity, Settings
+from vm_factory.settings import Identity, Settings, validate_package
 from vm_factory.system import CommandError, SudoSession, file_lock
 from vm_factory.vm import GUEST_DIR, GuestUnavailableError, VMStatus, VirtualMachine
 
 
 class ProvisioningError(RuntimeError):
     """Installation or guest initialization failed."""
-
-
-def validate_package(value: str) -> str:
-    if not re.fullmatch(r"[a-z0-9][a-z0-9+.-]*(:[a-z0-9][a-z0-9-]*)?", value):
-        raise ValueError(f"Invalid package name: {value}")
-    return value
 
 
 def load_packages(path: Path) -> list[str]:
@@ -57,6 +51,42 @@ def private_write(path: Path, text: str) -> None:
             temporary.unlink(missing_ok=True)
 
 
+def add_recipe_seed(settings: Settings, files: list[dict[str, str]], commands: list[str]) -> None:
+    recipe = settings.recipe
+    if recipe is None or recipe.archive is None:
+        return
+    directory = "/var/lib/vm-factory/recipe"
+    archive_path = "/var/lib/vm-factory/recipe.tar.gz"
+    files.append(
+        {
+            "path": archive_path,
+            "owner": "root:root",
+            "permissions": "0600",
+            "encoding": "b64",
+            "content": base64.b64encode(recipe.archive).decode(),
+        }
+    )
+    commands.extend(
+        [
+            f"install -d -m 0700 {directory}",
+            f"tar -xzf {archive_path} --no-same-owner -C {directory}",
+            f"rm -- {archive_path}",
+        ]
+    )
+    if recipe.has_setup:
+        setup = shlex.join(
+            [
+                "env",
+                f"VM_FACTORY_GUEST_USER={settings.guest_user}",
+                f"VM_FACTORY_GUEST_HOME=/home/{settings.guest_user}",
+                "/bin/bash",
+                "-e",
+                "./setup.sh",
+            ]
+        )
+        commands.append(f"(cd {directory} && {setup})")
+
+
 def autoinstall(settings: Settings, packages: list[str], password_hash: str, script: bytes | None = None) -> dict[str, Any]:
     home = f"/home/{settings.guest_user}"
     files = [
@@ -77,6 +107,7 @@ def autoinstall(settings: Settings, packages: list[str], password_hash: str, scr
         shlex.join(["install", "-d", "-m", "0755", "-o", settings.guest_user, "-g", settings.guest_user, f"{home}/workspace"]),
         "systemctl start qemu-guest-agent.service",
     ]
+    add_recipe_seed(settings, files, commands)
     if script is not None:
         files.append(
             {

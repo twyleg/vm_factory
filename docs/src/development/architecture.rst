@@ -22,6 +22,9 @@ Host components
 * :class:`vm_factory.VirtualMachineConfig` and :source:`vm_factory.settings.Settings`
   resolve configuration and storage paths. :source:`vm_factory.settings.Identity`
   records which domain and disk belong to the VM. See :ref:`configuration`.
+  :source:`vm_factory.recipe.Recipe` reads and validates explicitly requested
+  local recipe directories, preparing any setup script and resource archive
+  before provisioning. See :ref:`recipes`.
 * :class:`vm_factory.VirtualMachine` provides lifecycle operations and SSH.
   :source:`vm_factory.vm.VirtualMachine.virsh` selects read-only virsh or
   privileged sudo virsh using the configured connection URI.
