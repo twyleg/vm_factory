@@ -11,7 +11,7 @@
         <mxCell id="selected" value="Explicit recipe path?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="130" y="60" width="260" height="80" />
         </mxCell>
-        <UserObject id="read" label="Read recipe.json and validate&#10;Recipe.load()" link="https://source.invalid/vm_factory.recipe.Recipe.load">
+        <UserObject id="read" label="Validate recipe and exposed ports&#10;Recipe.load()" link="https://source.invalid/vm_factory.recipe.Recipe.load">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="80" y="175" width="360" height="65" />
           </mxCell>
@@ -35,7 +35,7 @@
         <mxCell id="reject" value="Reject conflicting scripts&#10;Raise ValueError" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="490" y="550" width="260" height="70" />
         </mxCell>
-        <UserObject id="identity" label="Validate settings and identity&#10;Settings.load()" link="https://source.invalid/vm_factory.settings.Settings.load">
+        <UserObject id="identity" label="Validate settings, ports and identity&#10;Settings.load()" link="https://source.invalid/vm_factory.settings.Settings.load">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="80" y="675" width="360" height="65" />
           </mxCell>

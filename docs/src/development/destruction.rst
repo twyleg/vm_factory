@@ -33,7 +33,9 @@ an ownership error if the domain is present; a missing disk after domain
 removal can be valid recovery state. Without identity, destruction can
 return successfully only if no conflicting domain or disk exists.
 
-An owned defined domain is forcibly stopped if necessary and undefined
+After ownership verification, :source:`vm_factory.ports.Ports.deactivate_all`
+stops forwarding and removes its guard tables. A cleanup error retains the
+identity and state for retry. An owned defined domain is forcibly stopped if necessary and undefined
 (with ``--nvram``, falling back to plain undefine on failure). Another
 ownership query must confirm absence. Only then does
 :source:`vm_factory.shares.Shares.cleanup` remove share XML and JSON.
@@ -43,7 +45,7 @@ the original domain has been removed. The disk is checked again before
 ``sudo rm -- DISK``. Then :source:`vm_factory.snapshots.Snapshots.cleanup` validates and removes
 the snapshots for this UUID, including pending deletions. The identity is
 retained if this cleanup fails. An unresolved snapshot journal blocks
-destruction at the initial ownership check. Finally known_hosts and the
+destruction at the initial ownership check. Finally the port configuration, known_hosts and the
 identity are removed.
 
 Recovery and surviving files
@@ -56,7 +58,7 @@ was interrupted between exclusive reservation and identity save, its
 ownership cannot be proven and manual inspection is required.
 
 Successful destruction removes the domain, disk, share tracking files, snapshots,
-``known_hosts`` and ``vm.json``. The VM directory, key pair, console
+``ports.json``, ``known_hosts`` and ``vm.json``. The VM directory, key pair, console
 password, seed files and per-VM lock remain. Shared caches and locks,
 the default libvirt network and any parent-directory ACL changes also remain.
 A later creation with the same name creates a new UUID, reserves a new disk,

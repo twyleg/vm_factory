@@ -209,3 +209,8 @@ Tests
 See the README for the disposable-VM acceptance procedure. Local recovery
 points share a storage failure domain with the live VM. Retain independent
 backups for important data.
+
+Port declarations and desired mappings are host-side state. Restoration clears
+residual forwarding resources after validating the offline snapshot and preserves
+current mappings. The next VM Factory start reconciles them against the current
+address. See :ref:`ports`.

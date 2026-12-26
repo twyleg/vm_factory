@@ -57,6 +57,31 @@
       "items": {
         "type": "string"
       }
+    },
+    "exposed_ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "protocol": {
+            "const": "tcp",
+            "default": "tcp"
+          },
+          "description": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "port"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false

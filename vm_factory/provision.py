@@ -22,6 +22,7 @@ from typing import Any
 
 import yaml
 
+from vm_factory.ports import Ports
 from vm_factory.settings import Identity, Settings, validate_package
 from vm_factory.system import CommandError, SudoSession, file_lock
 from vm_factory.vm import GUEST_DIR, GuestUnavailableError, VMStatus, VirtualMachine
@@ -168,6 +169,8 @@ class Provisioner:
         if not shutil.which("pacman"):
             raise RuntimeError("Creation currently targets an Arch Linux host (pacman not found).")
         packages = load_packages(self.settings.resource_dir / "host_packages_list")
+        if self.settings.ports.published_ports:
+            packages = list(dict.fromkeys([*packages, "nftables", "iproute2", "python", "systemd"]))
         if install_host_packages:
             self.runner.run("sudo", "pacman", "-S", "--needed", "--noconfirm", *packages)
         if self.runner.run("pacman", "-Q", *packages, capture=True, check=False).returncode:
@@ -416,11 +419,17 @@ class Provisioner:
             if domain or identity:
                 if not replace:
                     raise RuntimeError(f"VM '{settings.name}' already exists or has incomplete state. Explicit replacement is required.")
+            ports = Ports(self.vm)
+            ports.configuration()
             iso = self.download_iso()
-            if identity:
-                self.vm._destroy_locked()
-            identity = Identity(str(uuid.uuid4()), settings.libvirt_uri, settings.guest_user)
-            identity.save(settings.identity_path)
+            with file_lock(settings.data_dir / "ports.lock"):
+                ports.check_conflicts(settings.ports.published_ports, identity)
+                if identity:
+                    self.vm._destroy_locked()
+                identity = Identity(str(uuid.uuid4()), settings.libvirt_uri, settings.guest_user)
+                identity.save(settings.identity_path)
+                if settings.ports.exposed_ports or settings.ports.published_ports:
+                    ports.save(settings.ports, identity)
             identity = self.reserve_disk(identity)
             password_hash = self.credentials()
             autoinstall(settings, packages, password_hash, script)
@@ -431,4 +440,6 @@ class Provisioner:
                     f"Xubuntu installation failed or timed out. Inspect the console for '{settings.name}' and retry with explicit replacement."
                 ) from exc
             ip = self.wait()
-            return VMStatus(settings.name, "running", ip, settings.guest_user, settings.vm_dir)
+            if settings.ports.published_ports:
+                ports.reconcile(self.vm.require_domain())
+            return self.vm._status("running", ip)

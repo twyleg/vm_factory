@@ -51,9 +51,9 @@
           <mxGeometry as="geometry" x="360" y="260" width="240" height="85" />
         </mxCell>
         <mxCell id="off" value="Already shut off?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="680" y="260" width="240" height="85" />
+          <mxGeometry as="geometry" x="680" y="350" width="240" height="85" />
         </mxCell>
-        <mxCell id="boot" value="virsh start" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+        <mxCell id="boot" value="Clear ports;&#10;virsh start" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="20" y="395" width="105" height="55" />
         </mxCell>
         <mxCell id="invalid" value="Reject other&#10;states" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
@@ -63,20 +63,20 @@
           <mxGeometry as="geometry" x="340" y="395" width="280" height="60" />
         </mxCell>
         <mxCell id="shut" value="virsh shutdown" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="660" y="395" width="180" height="60" />
+          <mxGeometry as="geometry" x="660" y="485" width="180" height="60" />
         </mxCell>
         <UserObject id="wait" label="Wait for readiness&#10;VirtualMachine.wait_ready()" link="https://source.invalid/vm_factory.vm.VirtualMachine.wait_ready">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="20" y="500" width="280" height="60" />
           </mxCell>
         </UserObject>
-        <UserObject id="ip" label="Return state, IP and snapshot count&#10;VMStatus" link="https://source.invalid/vm_factory.vm.VMStatus">
+        <UserObject id="ip" label="State, IP, snapshot and port counts&#10;VMStatus" link="https://source.invalid/vm_factory.vm.VMStatus">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
             <mxGeometry as="geometry" x="340" y="500" width="280" height="75" />
           </mxCell>
         </UserObject>
         <mxCell id="return" value="Wait requested?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="680" y="500" width="240" height="85" />
+          <mxGeometry as="geometry" x="680" y="590" width="240" height="85" />
         </mxCell>
         <UserObject id="restore" label="Restore active shares&#10;Shares.restore()" link="https://source.invalid/vm_factory.shares.Shares.restore">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
@@ -85,17 +85,17 @@
         </UserObject>
         <UserObject id="running" label="Return running status and count&#10;VMStatus" link="https://source.invalid/vm_factory.vm.VMStatus">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="20" y="695" width="280" height="60" />
+            <mxGeometry as="geometry" x="20" y="785" width="280" height="60" />
           </mxCell>
         </UserObject>
         <mxCell id="end1" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;shape=doubleEllipse;fillColor=#ffffff;strokeWidth=3;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="148" y="790" width="24" height="24" />
+          <mxGeometry as="geometry" x="148" y="880" width="24" height="24" />
         </mxCell>
         <mxCell id="end2" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;shape=doubleEllipse;fillColor=#ffffff;strokeWidth=3;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="468" y="620" width="24" height="24" />
         </mxCell>
         <mxCell id="end3" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;shape=doubleEllipse;fillColor=#ffffff;strokeWidth=3;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="788" y="805" width="24" height="24" />
+          <mxGeometry as="geometry" x="788" y="895" width="24" height="24" />
         </mxCell>
         <mxCell id="edge1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="start0" target="start">
           <mxGeometry as="geometry" relative="1" />
@@ -121,7 +121,7 @@
         <mxCell id="edge8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="wait" target="restore">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="edge9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="restore" target="running">
+        <mxCell id="edge9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="restore" target="ports">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="running" target="end1">
@@ -159,7 +159,7 @@
         <mxCell id="edge19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="shutdown" target="require2">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="edge20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="require2" target="off">
+        <mxCell id="edge20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="require2" target="stopports">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge21" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.35;exitY=0.85;entryX=0.5;entryY=0;" edge="1" parent="1" source="off" target="shut">
@@ -186,11 +186,11 @@
         </mxCell>
         <UserObject id="poll" label="Poll domstate until shut off" link="https://source.invalid/vm_factory.vm.VirtualMachine.shutdown">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="660" y="640" width="280" height="60" />
+            <mxGeometry as="geometry" x="660" y="730" width="280" height="60" />
           </mxCell>
         </UserObject>
         <mxCell id="timeout" value="Timeout: raise error&#10;No forced power-off" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="1000" y="640" width="200" height="60" />
+          <mxGeometry as="geometry" x="1000" y="730" width="200" height="60" />
         </mxCell>
         <mxCell id="edge25" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="return" target="poll">
           <mxGeometry as="geometry" relative="1" />
@@ -199,6 +199,22 @@
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="poll" target="end3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <UserObject id="ports" label="Reconcile desired ports&#10;Ports.reconcile()" link="https://source.invalid/vm_factory.ports.Ports.reconcile">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="20" y="695" width="280" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge-ports-running" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ports" target="running">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <UserObject id="stopports" label="Deactivate listeners&#10;Ports.deactivate_all()" link="https://source.invalid/vm_factory.ports.Ports.deactivate_all">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="660" y="260" width="280" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge-stopports-off" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="stopports" target="off">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>

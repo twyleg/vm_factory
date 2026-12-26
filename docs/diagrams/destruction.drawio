@@ -46,47 +46,47 @@
           <mxGeometry as="geometry" x="580" y="455" width="24" height="24" />
         </mxCell>
         <mxCell id="domain" value="Owned domain exists?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="90" y="550" width="240" height="85" />
+          <mxGeometry as="geometry" x="90" y="640" width="240" height="85" />
         </mxCell>
         <mxCell id="stop" value="If not shut off: virsh destroy&#10;undefine --nvram (fallback plain)" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="460" y="560" width="290" height="75" />
+          <mxGeometry as="geometry" x="460" y="650" width="290" height="75" />
         </mxCell>
         <UserObject id="gone" label="Recheck domain no longer exists&#10;VirtualMachine.owned_domain()" link="https://source.invalid/vm_factory.vm.VirtualMachine.owned_domain">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="50" y="675" width="320" height="60" />
+            <mxGeometry as="geometry" x="50" y="765" width="320" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="shares" label="Remove share tracking files&#10;Shares.cleanup()" link="https://source.invalid/vm_factory.shares.Shares.cleanup">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="50" y="765" width="320" height="60" />
+            <mxGeometry as="geometry" x="50" y="855" width="320" height="60" />
           </mxCell>
         </UserObject>
         <mxCell id="diskexists" value="Owned disk exists?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="90" y="855" width="240" height="85" />
+          <mxGeometry as="geometry" x="90" y="945" width="240" height="85" />
         </mxCell>
         <UserObject id="other" label="Scan other domains' disk sources&#10;VirtualMachine._destroy_locked()" link="https://source.invalid/vm_factory.vm.VirtualMachine._destroy_locked">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="460" y="865" width="290" height="60" />
+            <mxGeometry as="geometry" x="460" y="955" width="290" height="60" />
           </mxCell>
         </UserObject>
         <mxCell id="ref" value="Another domain&#10;references disk?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="485" y="960" width="240" height="90" />
+          <mxGeometry as="geometry" x="485" y="1050" width="240" height="90" />
         </mxCell>
         <mxCell id="referenced" value="OwnershipError; retain disk&#10;and identity" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="460" y="1085" width="290" height="70" />
+          <mxGeometry as="geometry" x="460" y="1175" width="290" height="70" />
         </mxCell>
         <UserObject id="rm" label="Recheck inode; sudo rm disk&#10;VirtualMachine.check_disk()" link="https://source.invalid/vm_factory.vm.VirtualMachine.check_disk">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="50" y="1090" width="320" height="60" />
+            <mxGeometry as="geometry" x="50" y="1180" width="320" height="60" />
           </mxCell>
         </UserObject>
-        <UserObject id="finish" label="Delete known_hosts and vm.json&#10;VirtualMachine._destroy_locked()" link="https://source.invalid/vm_factory.vm.VirtualMachine._destroy_locked">
+        <UserObject id="finish" label="Delete ports.json, known_hosts and vm.json&#10;VirtualMachine._destroy_locked()" link="https://source.invalid/vm_factory.vm.VirtualMachine._destroy_locked">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="50" y="1300" width="320" height="60" />
+            <mxGeometry as="geometry" x="50" y="1390" width="320" height="60" />
           </mxCell>
         </UserObject>
         <mxCell id="end" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;shape=doubleEllipse;fillColor=#ffffff;strokeWidth=3;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="198" y="1395" width="24" height="24" />
+          <mxGeometry as="geometry" x="198" y="1485" width="24" height="24" />
         </mxCell>
         <mxCell id="edge1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="initial" target="cli">
           <mxGeometry as="geometry" relative="1" />
@@ -128,7 +128,7 @@
         <mxCell id="edge10" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="identity" target="noop">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="edge11" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="identity" target="domain">
+        <mxCell id="edge11" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="identity" target="stopports">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge12" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="domain" target="stop">
@@ -161,8 +161,8 @@
         <mxCell id="edge21" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="diskexists" target="snapshots">
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
-              <mxPoint x="10" y="898" />
-              <mxPoint x="10" y="1240" />
+              <mxPoint x="10" y="988" />
+              <mxPoint x="10" y="1330" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -174,10 +174,18 @@
         </mxCell>
         <UserObject id="snapshots" label="Remove UUID-owned snapshots&#10;Snapshots.cleanup()" link="https://source.invalid/vm_factory.snapshots.Snapshots.cleanup">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="50" y="1210" width="320" height="60" />
+            <mxGeometry as="geometry" x="50" y="1300" width="320" height="60" />
           </mxCell>
         </UserObject>
         <mxCell id="edge24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="snapshots" target="finish">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <UserObject id="stopports" label="Stop owned forwarding resources&#10;Ports.deactivate_all()" link="https://source.invalid/vm_factory.ports.Ports.deactivate_all">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="50" y="550" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge-stopports-domain" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="stopports" target="domain">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>

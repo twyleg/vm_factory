@@ -46,19 +46,24 @@ Preparing and installing
 ISO discovery chooses the highest matching Xubuntu Minimal amd64 release
 and verifies SHA256SUMS even for a cached ISO. Download is serialized by
 the ISO cache lock, verified in a temporary file and then renamed into place.
-This happens before destroying a previous owned VM. Explicit replacement
+This happens before destroying a previous owned VM. The resolved port
+mappings are checked for host conflicts under the data-root port lock
+before destructive replacement. Explicit replacement
 removes that VM’s owned snapshots through the destruction workflow. A pending
 snapshot transaction must be recovered first.
 
 The new :source:`vm_factory.settings.Identity` is saved before disk
-reservation. The disk is exclusively created, its device and inode recorded,
+reservation. Exposed declarations and desired mappings are saved with the
+new UUID before provisioning. The disk is exclusively created, its device and inode recorded,
 then formatted with qemu-img. The dedicated SSH key is reused if present;
 a new password is generated and hashed for the seed. See :ref:`configuration`
 for the files and :ref:`provisioning` for the installer and readiness handshake.
 
 Failures propagate to the caller. Once identity has been recorded, failed
 installation and readiness leave resources available for inspection and
-explicit replacement or destruction. CLI errors are translated to nonzero exit
+explicit replacement or destruction. After guest readiness, configured TCP
+listeners are reconciled. A forwarding activation failure retains the VM
+and its desired configuration. See :ref:`ports`. CLI errors are translated to nonzero exit
 codes by :source:`vm_factory.main.Application.start`.
 
 Tests

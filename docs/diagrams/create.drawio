@@ -84,50 +84,50 @@
           </mxCell>
         </UserObject>
         <mxCell id="identity" value="Prior identity?" style="rhombus;whiteSpace=nowrap;html=0;fillColor=#fff4d9;strokeColor=#a47d2d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="120" y="1090" width="240" height="85" />
+          <mxGeometry as="geometry" x="120" y="1180" width="240" height="85" />
         </mxCell>
-        <UserObject id="destroy" label="Destroy owned VM and snapshots&#10;VirtualMachine._destroy_locked()" link="https://source.invalid/vm_factory.vm.VirtualMachine._destroy_locked">
+        <UserObject id="destroy" label="Destroy owned VM, ports and snapshots&#10;VirtualMachine._destroy_locked()" link="https://source.invalid/vm_factory.vm.VirtualMachine._destroy_locked">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="450" y="1100" width="300" height="60" />
+            <mxGeometry as="geometry" x="450" y="1190" width="300" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="new" label="Persist fresh UUID and connection&#10;Identity.save()" link="https://source.invalid/vm_factory.settings.Identity.save">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="80" y="1210" width="320" height="60" />
+            <mxGeometry as="geometry" x="80" y="1300" width="320" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="disk" label="Reserve disk and persist inode&#10;Provisioner.reserve_disk()" link="https://source.invalid/vm_factory.provision.Provisioner.reserve_disk">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="80" y="1300" width="320" height="60" />
+            <mxGeometry as="geometry" x="80" y="1480" width="320" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="creds" label="Generate key/password hash&#10;Provisioner.credentials()" link="https://source.invalid/vm_factory.provision.Provisioner.credentials">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="80" y="1390" width="320" height="60" />
+            <mxGeometry as="geometry" x="80" y="1570" width="320" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="seed" label="Write private seed and recipe archive&#10;autoinstall()" link="https://source.invalid/vm_factory.provision.autoinstall">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="80" y="1480" width="320" height="60" />
+            <mxGeometry as="geometry" x="80" y="1660" width="320" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="install" label="Install and boot guest&#10;Provisioner.install()" link="https://source.invalid/vm_factory.provision.Provisioner.install">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="80" y="1570" width="320" height="60" />
+            <mxGeometry as="geometry" x="80" y="1750" width="320" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="wait" label="Wait for usable guest&#10;Provisioner.wait()" link="https://source.invalid/vm_factory.provision.Provisioner.wait">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="80" y="1660" width="320" height="60" />
+            <mxGeometry as="geometry" x="80" y="1840" width="320" height="60" />
           </mxCell>
         </UserObject>
         <UserObject id="status" label="Return running status&#10;VMStatus" link="https://source.invalid/vm_factory.vm.VMStatus">
           <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-            <mxGeometry as="geometry" x="80" y="1750" width="320" height="60" />
+            <mxGeometry as="geometry" x="80" y="2020" width="320" height="60" />
           </mxCell>
         </UserObject>
         <mxCell id="final" value="" style="ellipse;html=0;aspect=fixed;fillColor=#23394f;strokeColor=#23394f;strokeWidth=2;shape=doubleEllipse;fillColor=#ffffff;strokeWidth=3;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="228" y="1840" width="24" height="24" />
+          <mxGeometry as="geometry" x="228" y="2110" width="24" height="24" />
         </mxCell>
         <mxCell id="hosterror" value="Failed prerequisites or&#10;setup: raise" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="475" y="520" width="230" height="60" />
@@ -136,7 +136,7 @@
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="failed" value="Error propagates; retain&#10;recorded resources" style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#fce8e7;strokeColor=#b94c46;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="475" y="1600" width="230" height="70" />
+          <mxGeometry as="geometry" x="475" y="1780" width="230" height="70" />
         </mxCell>
         <mxCell id="edge2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="initial" target="cli">
           <mxGeometry as="geometry" relative="1" />
@@ -203,7 +203,7 @@
         <mxCell id="edge19" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="replace" target="iso">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="edge20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="iso" target="identity">
+        <mxCell id="edge20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="iso" target="portcheck">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge21" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="identity" target="destroy">
@@ -215,7 +215,7 @@
         <mxCell id="edge23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="destroy" target="new">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="edge24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="new" target="disk">
+        <mxCell id="edge24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="new" target="portpersist">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="disk" target="creds">
@@ -230,7 +230,7 @@
         <mxCell id="edge28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="install" target="wait">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="edge29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="wait" target="status">
+        <mxCell id="edge29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="wait" target="activate">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="status" target="final">
@@ -240,6 +240,30 @@
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="edge32" value="Failure" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="1" source="wait" target="failed">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <UserObject id="portcheck" label="Check host port conflicts&#10;Ports.check_conflicts()" link="https://source.invalid/vm_factory.ports.Ports.check_conflicts">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="1090" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge-portcheck-identity" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="portcheck" target="identity">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <UserObject id="portpersist" label="Persist the resolved ports&#10;Ports.save()" link="https://source.invalid/vm_factory.ports.Ports.save">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#f1eafb;strokeColor=#75539d;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="1390" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge-portpersist-disk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="portpersist" target="disk">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <UserObject id="activate" label="Reconcile configured ports&#10;Ports.reconcile()" link="https://source.invalid/vm_factory.ports.Ports.reconcile">
+          <mxCell style="rounded=1;arcSize=14;whiteSpace=nowrap;html=0;fillColor=#eaf2ff;strokeColor=#37649c;strokeWidth=1.5;fontColor=#172c42;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+            <mxGeometry as="geometry" x="80" y="1930" width="320" height="60" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge-activate-status" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;endArrow=block;endFill=1;strokeColor=#526479;strokeWidth=1.6;fontFamily=Arial;fontSize=14;fontColor=#273d53;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="activate" target="status">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>

@@ -533,6 +533,9 @@ class Snapshots:
             if metadata["storage"] != storage.compatibility():
                 raise SnapshotError("Snapshot is incompatible with the current disk or firmware configuration")
             self._validate_images(source, metadata)
+            from vm_factory.ports import Ports
+
+            Ports(self.vm).deactivate_all()
             try:
                 journal = self._begin(root, identity, xml, storage)
                 self._save_copy(root / ".rollback", identity, storage, "rollback", None)

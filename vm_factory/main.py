@@ -9,8 +9,15 @@ from pathlib import Path
 
 from simple_python_app.subcommand_application import Command, SubcommandApplication
 
-from vm_factory import VirtualMachine, VirtualMachineConfig, VMStatus, __version__, list_machines
+from vm_factory import PortMapping, VirtualMachine, VirtualMachineConfig, VMStatus, __version__, list_machines
 from vm_factory.system import CommandError
+
+
+def port_mapping(value: str) -> PortMapping:
+    try:
+        return PortMapping.parse(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
 def confirm(message: str, yes: bool) -> None:
@@ -22,6 +29,7 @@ def print_status(status: VMStatus) -> None:
     print(
         f"VM: {status.name}\nState: {status.state}\nIP: {status.ip or 'unavailable'}\nGuest user: {status.guest_user}\nData: {status.data_dir}\nSnapshots: {status.snapshot_count}"
     )
+    print(f"Ports: {status.exposed_port_count} exposed, {status.configured_port_count} configured, {status.active_port_count} active")
 
 
 class Application(SubcommandApplication):
@@ -57,6 +65,9 @@ class Application(SubcommandApplication):
         create.add_argument("--guest-package", dest="guest_packages", action="append", help="Additional guest package (repeatable)")
         create.add_argument("--post-install-script", type=Path)
         create.add_argument("--recipe", type=Path, help="Local recipe directory containing recipe.json")
+        create.add_argument("--publish", "-p", action="append", type=port_mapping, default=[], help="[HOST_IP:]HOST_PORT:GUEST_PORT[/tcp]")
+        create.add_argument("--publish-exposed", action="store_true", help="Publish all recipe-defined ports")
+        create.add_argument("--publish-address", help="IPv4 listening address for published exposed ports")
         create.add_argument("--replace", action="store_true", help="Destroy and replace an owned VM, including snapshots")
         create.add_argument("--yes", "-y", action="store_true", help="Confirm replacement")
         create.add_argument("--install-host-packages", action="store_true", help="Explicitly install Arch host packages using pacman")
@@ -78,6 +89,13 @@ class Application(SubcommandApplication):
         self.register("share status", "Show tracked shares and mount status", self.share_status)
         detach = self.register("share detach", "Detach a share by alias or host path", self.detach)
         detach.add_argument("selector")
+        port = self.root_command.add_subcommand("port", help="Manage TCP port publishing")
+        self.add_options(port.parser)
+        add_port = self.register("port add", "Publish a guest port", self.port_add)
+        add_port.add_argument("mapping", type=port_mapping)
+        self.register("port list", "List declared and published ports", self.port_list)
+        remove_port = self.register("port remove", "Remove a TCP mapping", self.port_remove)
+        remove_port.add_argument("mapping", type=port_mapping)
         snapshot = self.root_command.add_subcommand("snapshot", help="Manage offline VM snapshots")
         self.add_options(snapshot.parser)
         save = self.register("snapshot create", "Create an offline snapshot", self.snapshot_create)
@@ -106,6 +124,9 @@ class Application(SubcommandApplication):
             guest_packages=getattr(args, "guest_packages", None),
             post_install_script=getattr(args, "post_install_script", None),
             recipe=getattr(args, "recipe", None),
+            published_ports=getattr(args, "publish", ()),
+            publish_exposed=getattr(args, "publish_exposed", False),
+            publish_address=getattr(args, "publish_address", None),
         )
         return VirtualMachine(config, config_path=getattr(args, "config", None))
 
@@ -174,6 +195,26 @@ class Application(SubcommandApplication):
             pending = " (detach pending)" if share.pending_detach else ""
             host = "available" if share.host_available else "unavailable"
             print(f"{share.alias}: {share.host_path} ({host}) -> {share.guest_path} ({share.guest_state}){pending}")
+        return 0
+
+    def port_add(self, args: argparse.Namespace) -> int:
+        self.vm(args).add_port(args.mapping)
+        return 0
+
+    def port_remove(self, args: argparse.Namespace) -> int:
+        self.vm(args).remove_port(args.mapping)
+        return 0
+
+    def port_list(self, args: argparse.Namespace) -> int:
+        ports = self.vm(args).list_ports()
+        print(f"{'GUEST PORT':<11} {'PROTOCOL':<8} {'HOST ADDRESS':<15} {'HOST PORT':<9} {'GUEST IP':<15} {'STATE':<11} DESCRIPTION")
+        for port in ports:
+            print(
+                f"{port.guest_port:<11} {port.protocol:<8} {port.host_address or '-':<15} "
+                f"{str(port.host_port or '-'):<9} {port.guest_ip or '-':<15} {port.state:<11} {port.description or '-'}"
+            )
+            if port.diagnostic:
+                print(f"  {port.diagnostic}")
         return 0
 
     def snapshot_create(self, args: argparse.Namespace) -> int:

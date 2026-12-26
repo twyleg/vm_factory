@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from vm_factory.port_config import ExposedPort, exposed_ports
+
 RECIPE_PROPERTIES = frozenset(
     {
         "memory_mb",
@@ -28,6 +30,7 @@ RECIPE_PROPERTIES = frozenset(
         "ready_timeout",
         "install_timeout",
         "guest_packages",
+        "exposed_ports",
     }
 )
 
@@ -90,6 +93,10 @@ class Recipe:
     has_setup: bool
     archive: bytes | None = field(repr=False)
 
+    @property
+    def exposed_ports(self) -> tuple[ExposedPort, ...]:
+        return exposed_ports(self.values.get("exposed_ports", []))
+
     @classmethod
     def load(cls, path: Path | str) -> Recipe:
         from vm_factory.settings import (
@@ -118,6 +125,7 @@ class Recipe:
                     validate_guest_user(values["guest_user"])
                 if "xubuntu_series" in values:
                     validate_xubuntu_series(values["xubuntu_series"])
+                exposed_ports(values.get("exposed_ports", []))
                 for package in values.get("guest_packages", []):
                     validate_package(package)
             except ValueError as exc:
