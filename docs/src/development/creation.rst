@@ -8,7 +8,7 @@ only after provisioning succeeds.
 
 .. code-block:: console
 
-   $ vm_factory create development
+   $ vmf create development
 
 The equivalent Python entry point is
 :meth:`vm_factory.VirtualMachine.create` on a VM constructed with

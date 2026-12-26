@@ -2,20 +2,22 @@ Usage
 =====
 
 Install the Arch Linux host prerequisites described in the README and install
-the Python package with pip or pipx. Create a guest with:
+the Python package with pip or pipx. The installed CLI commands are ``vmf``
+and ``virtual_machine_factory``. You can also use ``python -m vm_factory``.
+Create a guest with the shorter command:
 
 .. code-block:: console
 
-   $ vm_factory create development --memory-mb 8192 --vcpus 4 --disk-size-gb 50
-   $ vm_factory list
-   $ vm_factory status development
-   $ vm_factory ssh development -- uname -a
-   $ vm_factory share attach development ~/dev/my-project
-   $ vm_factory share status development
-   $ vm_factory share detach development my-project
-   $ vm_factory shutdown development
-   $ vm_factory start development
-   $ vm_factory destroy development
+   $ vmf create development --memory-mb 8192 --vcpus 4 --disk-size-gb 50
+   $ vmf list
+   $ vmf status development
+   $ vmf ssh development -- uname -a
+   $ vmf share attach development ~/dev/my-project
+   $ vmf share status development
+   $ vmf share detach development my-project
+   $ vmf shutdown development
+   $ vmf start development
+   $ vmf destroy development
 
 The root data directory is chosen from the explicit configuration, the
 ``VM_FACTORY_DATA_DIR`` environment variable or the local ``.data`` directory
@@ -24,7 +26,7 @@ when present. Otherwise it defaults to ``$XDG_DATA_HOME/vm-factory`` (or
 persisted domain UUID. The README documents the full precedence rules,
 customization, host setup, troubleshooting and manual verification.
 
-Run ``vm_factory list`` to see the managed VMs in this data root, sorted by
+Run ``vmf list`` to see the managed VMs in this data root, sorted by
 name, including their state, IP if available and snapshot count. If a libvirt
 URI is configured, only identities recorded for that URI are listed. The
 Python equivalent is :func:`vm_factory.list_machines`.
@@ -53,8 +55,8 @@ Create VMs with the CLI or Python API, applying optional overrides:
 
 .. code-block:: console
 
-   $ vm_factory create worker-01 --recipe ./my-recipe
-   $ vm_factory create worker-02 --recipe ./my-recipe --vcpus 8 --guest-package vim
+   $ vmf create worker-01 --recipe ./my-recipe
+   $ vmf create worker-02 --recipe ./my-recipe --vcpus 8 --guest-package vim
 
 .. code-block:: python
 
@@ -92,13 +94,13 @@ then create a recovery point.
 
 .. code-block:: console
 
-   $ vm_factory shutdown development --wait
-   $ vm_factory snapshot create development pristine --description "Fresh installation"
-   $ vm_factory snapshot list development
-   $ vm_factory snapshot restore development pristine --yes
-   $ vm_factory start development
-   $ vm_factory shutdown development --wait
-   $ vm_factory snapshot delete development pristine --yes
+   $ vmf shutdown development --wait
+   $ vmf snapshot create development pristine --description "Fresh installation"
+   $ vmf snapshot list development
+   $ vmf snapshot restore development pristine --yes
+   $ vmf start development
+   $ vmf shutdown development --wait
+   $ vmf snapshot delete development pristine --yes
 
 The Python equivalents are :meth:`vm_factory.VirtualMachine.create_snapshot`,
 :meth:`vm_factory.VirtualMachine.list_snapshots`,
@@ -116,6 +118,6 @@ Destroying or replacing a VM removes its snapshots.
 Allow space for each image copy and an extra rollback pair during restore.
 Snapshot data is kept private under the VM directory. Use independent backups
 for important data. If a snapshot operation is interrupted, resolve the
-reported cause and run ``vm_factory snapshot recover development`` before
+reported cause and run ``vmf snapshot recover development`` before
 using the VM. See :ref:`snapshots` for supported configurations and recovery
 steps, and the README for the disposable-VM acceptance procedure.

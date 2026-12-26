@@ -10,7 +10,7 @@ with a recipe path.
 
 .. code-block:: console
 
-   $ vm_factory create development --recipe ./my-recipe --vcpus 8
+   $ vmf create development --recipe ./my-recipe --vcpus 8
 
 .. activity-diagram:: recipes
 

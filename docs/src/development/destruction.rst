@@ -5,7 +5,7 @@ Destruction and ownership
 
 .. code-block:: console
 
-   $ vm_factory destroy development
+   $ vmf destroy development
 
 The CLI requests confirmation unless ``--yes`` is given. The Python API
 :meth:`vm_factory.VirtualMachine.destroy` is already an explicit destructive

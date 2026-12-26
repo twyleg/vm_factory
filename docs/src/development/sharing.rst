@@ -9,9 +9,9 @@ and aliases can include spaces.
 
 .. code-block:: console
 
-   $ vm_factory share attach development ~/dev/my-project
-   $ vm_factory share status development
-   $ vm_factory share detach development my-project
+   $ vmf share attach development ~/dev/my-project
+   $ vmf share status development
+   $ vmf share detach development my-project
 
 The API exposes :meth:`vm_factory.VirtualMachine.attach_share`,
 :meth:`vm_factory.VirtualMachine.share_status` and

@@ -8,7 +8,7 @@ For example:
 
 .. code-block:: console
 
-   $ vm_factory --data-dir ~/vm-data status development
+   $ vmf --data-dir ~/vm-data status development
 
 In Python the corresponding input is
 ``VirtualMachineConfig("development", data_dir="~/vm-data")``.

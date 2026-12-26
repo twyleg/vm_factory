@@ -173,7 +173,7 @@ class VirtualMachine:
                 if len(parts) >= 5 and parts[2].lower() == mac.lower() and parts[3] == "ipv4":
                     if address := self._usable_ip(parts[4]):
                         return address
-        raise GuestUnavailableError(f"No guest IP found for '{self.settings.name}'. Check vm_factory status.")
+        raise GuestUnavailableError(f"No guest IP found for '{self.settings.name}'. Check vmf status.")
 
     def ip(self) -> str:
         return self._ip(self.require_domain())

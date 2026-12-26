@@ -13,7 +13,7 @@ sudo systemctl enable --now libvirtd.service
 
 Enable hardware virtualization in firmware and ensure `/dev/kvm` exists. Ensure your user can query system libvirt (for example via membership of the distribution's libvirt group, followed by a fresh login). Privileged operations use sudo. Creation checks the host commands and sets up the default NAT network if needed. You can also explicitly request installation with `create --install-host-packages`. Host packages are never installed implicitly.
 
-Install from a built wheel (`pip install dist/vm_factory-*.whl`) or, once released, `pip install vm-factory` for the library and CLI. `pipx install vm-factory` installs the CLI in an isolated environment. All examples also work using `python -m vm_factory`.
+Install from a built wheel (`pip install dist/vm_factory-*.whl`) or, once released, `pip install vm-factory` for the library and CLI. `pipx install vm-factory` installs the CLI in an isolated environment. The installed commands are `vmf` and `virtual_machine_factory`. All CLI examples use `vmf` and also work using `virtual_machine_factory` or `python -m vm_factory`.
 
 ## Python
 
@@ -45,26 +45,26 @@ Use `attach_share(path, alias=None)`, `share_status()` and `detach_share(alias_o
 ## CLI
 
 ```bash
-vm_factory --version
-vm_factory create development --memory-mb 8192 --vcpus 4 --disk-size-gb 50
-vm_factory list
-vm_factory status development
-vm_factory ssh development
-vm_factory ssh development -- uname -a
+vmf --version
+vmf create development --memory-mb 8192 --vcpus 4 --disk-size-gb 50
+vmf list
+vmf status development
+vmf ssh development
+vmf ssh development -- uname -a
 
-vm_factory share attach development ~/dev/my-project
-vm_factory share attach development "$HOME/another path" --alias "another project"
-vm_factory share status development
-vm_factory share detach development my-project
+vmf share attach development ~/dev/my-project
+vmf share attach development "$HOME/another path" --alias "another project"
+vmf share status development
+vmf share detach development my-project
 
-vm_factory shutdown development
-vm_factory start development
-vm_factory destroy development
+vmf shutdown development
+vmf start development
+vmf destroy development
 ```
 
 VM-specific commands select a VM by name. Use `--data-dir /path/to/data`, `--libvirt-uri qemu:///system` or `--resource-dir /path/to/resources` to override selection. These options work before or after the command. Other libvirt URIs must address a local system QEMU instance with access to the same storage. Remote hosts and session-mode libvirt are outside the initial platform. Help and version work without a running libvirt daemon.
 
-`vm_factory list` shows managed VMs in the selected data root, sorted by name, with their state, IP (when available) and snapshot count. It includes running and shut-off VMs as well as persisted identities whose domain is currently undefined. Successfully destroyed VMs and unrelated libvirt domains are excluded. If a URI is configured, the listing is restricted to that connection. Otherwise each VM's recorded URI is used. The command reports identity or libvirt query errors and needs no running daemon when the inventory is empty. The Python equivalent is `list_machines(data_dir=..., libvirt_uri=...)`, which returns a list of `VMStatus` values.
+`vmf list` shows managed VMs in the selected data root, sorted by name, with their state, IP (when available) and snapshot count. It includes running and shut-off VMs as well as persisted identities whose domain is currently undefined. Successfully destroyed VMs and unrelated libvirt domains are excluded. If a URI is configured, the listing is restricted to that connection. Otherwise each VM's recorded URI is used. The command reports identity or libvirt query errors and needs no running daemon when the inventory is empty. The Python equivalent is `list_machines(data_dir=..., libvirt_uri=...)`, which returns a list of `VMStatus` values.
 
 Destruction and `create --replace` remove all snapshots of the owned VM and ask for confirmation. Use `--yes` for unattended use. A matching name alone never authorizes adopting or deleting a domain. A replacement keeps the dedicated client SSH key, rotates the guest password and clears recorded SSH host keys.
 
@@ -87,7 +87,7 @@ Additional JSON/Python fields include `guest_user`, `xubuntu_series`, `timezone`
 The default guest includes SSH, the QEMU guest agent, Python, sudo and SPICE integration. It uses a dedicated SSH key and disables SSH password authentication. The guest account has passwordless sudo inside the disposable VM. The randomly generated GUI password is stored in the private `state/guest.password` file for local console use.
 
 ```bash
-vm_factory create custom --guest-package git --guest-package ripgrep --post-install-script examples/custom_guest.sh
+vmf create custom --guest-package git --guest-package ripgrep --post-install-script examples/custom_guest.sh
 ```
 
 Or pass `guest_packages=["git", "ripgrep"]` and `post_install_script=Path("examples/custom_guest.sh")` in Python. Additional packages are installed by the unattended installer. The optional local script is copied into the guest and executed once with Bash as root during cloud-init. Its nonzero exit causes provisioning to fail. Cloud-init and the success marker must both indicate success before readiness. Script output is available in the guest cloud-init log. Failed installs are retained for diagnosis and explicit replacement.
@@ -122,8 +122,8 @@ The supported fields are `memory_mb`, `vcpus`, `disk_size_gb`, `guest_user`, `xu
 Create multiple independently owned VMs from the same recipe, optionally overriding individual settings:
 
 ```bash
-vm_factory create worker-01 --recipe ./my-recipe
-vm_factory create worker-02 --recipe ./my-recipe --vcpus 8 --guest-package vim
+vmf create worker-01 --recipe ./my-recipe
+vmf create worker-02 --recipe ./my-recipe --vcpus 8 --guest-package vim
 ```
 
 ```python
@@ -174,21 +174,21 @@ install -D -m 0644 files/config/example.conf /etc/example.conf
 echo setup >> /var/lib/vm-factory/recipe-runs
 EOF
 
-vm_factory --data-dir "$data_dir" create recipe-smoke --recipe "$recipe_dir"
+vmf --data-dir "$data_dir" create recipe-smoke --recipe "$recipe_dir"
 sudo virsh -c qemu:///system dominfo recipe-smoke
-vm_factory --data-dir "$data_dir" ssh recipe-smoke -- lsblk
-vm_factory --data-dir "$data_dir" ssh recipe-smoke -- dpkg-query -W git ripgrep
-vm_factory --data-dir "$data_dir" ssh recipe-smoke -- cat /etc/example.conf
-vm_factory --data-dir "$data_dir" ssh recipe-smoke -- sudo wc -l /var/lib/vm-factory/recipe-runs
-vm_factory --data-dir "$data_dir" shutdown recipe-smoke --wait
-vm_factory --data-dir "$data_dir" start recipe-smoke
-vm_factory --data-dir "$data_dir" ssh recipe-smoke -- sudo wc -l /var/lib/vm-factory/recipe-runs
+vmf --data-dir "$data_dir" ssh recipe-smoke -- lsblk
+vmf --data-dir "$data_dir" ssh recipe-smoke -- dpkg-query -W git ripgrep
+vmf --data-dir "$data_dir" ssh recipe-smoke -- cat /etc/example.conf
+vmf --data-dir "$data_dir" ssh recipe-smoke -- sudo wc -l /var/lib/vm-factory/recipe-runs
+vmf --data-dir "$data_dir" shutdown recipe-smoke --wait
+vmf --data-dir "$data_dir" start recipe-smoke
+vmf --data-dir "$data_dir" ssh recipe-smoke -- sudo wc -l /var/lib/vm-factory/recipe-runs
 rm -r -- "$recipe_dir"
-vm_factory --data-dir "$data_dir" list
-vm_factory --data-dir "$data_dir" shutdown recipe-smoke --wait
-vm_factory --data-dir "$data_dir" start recipe-smoke
-vm_factory --data-dir "$data_dir" ssh recipe-smoke -- cat /etc/example.conf
-vm_factory --data-dir "$data_dir" destroy recipe-smoke --yes
+vmf --data-dir "$data_dir" list
+vmf --data-dir "$data_dir" shutdown recipe-smoke --wait
+vmf --data-dir "$data_dir" start recipe-smoke
+vmf --data-dir "$data_dir" ssh recipe-smoke -- cat /etc/example.conf
+vmf --data-dir "$data_dir" destroy recipe-smoke --yes
 ```
 
 Check for 4096 MiB RAM, 2 vCPUs and a 30 GiB disk, installed packages, the text `recipe smoke test` and a line count of one before and after restart. The guest should remain usable after the recipe is removed.
@@ -204,13 +204,13 @@ Detach unmounts only the guest virtiofs device. A failed detach leaves the share
 Save local recovery points of a fully shut-off VM. Snapshots contain independent copies of its QCOW2 guest disk and writable UEFI NVRAM. Restoring resets the guest disk and firmware together, preserving the VM UUID, disk inode, SSH credentials and host-side share records. Host directories shared over virtiofs remain live host data throughout the VM's lifetime. Changes to these files survive restoration. Host-side pending detach records also persist.
 
 ```bash
-vm_factory shutdown development --wait --timeout 120
-vm_factory snapshot create development pristine --description "Fresh Xubuntu installation"
-vm_factory snapshot list development
-vm_factory snapshot restore development pristine --yes
-vm_factory start development
-vm_factory shutdown development --wait
-vm_factory snapshot delete development pristine --yes
+vmf shutdown development --wait --timeout 120
+vmf snapshot create development pristine --description "Fresh Xubuntu installation"
+vmf snapshot list development
+vmf snapshot restore development pristine --yes
+vmf start development
+vmf shutdown development --wait
+vmf snapshot delete development pristine --yes
 ```
 
 Creation, restoration and deletion require confirmed power-off. Listing and the snapshot count in `status` also work while the VM runs. Restore and delete require confirmation unless `--yes` is supplied. Restore preserves the selected snapshot for repeated use and leaves the VM shut off.
@@ -230,7 +230,7 @@ Snapshots are stored privately in `DATA_DIR/vms/NAME/snapshots/VM_UUID/NAME/`, w
 
 The initial implementation supports the default local `qemu:///system` configuration with one standalone QCOW2 disk, read-only UEFI pflash and libvirt's per-VM raw or QCOW2 NVRAM in `/var/lib/libvirt/qemu/nvram/`. It rejects active domains, managed-save state, external libvirt snapshots/checkpoints, autostart, backing chains, encryption, additional persistent devices and unsupported firmware. For a VM Factory guest, shut down fully and remove any external managed-save state or additional unsupported devices through libvirt before retrying. Firmware configuration, firmware file identity and image capacity must match the recovery point. VM Factory temporarily undefines the inactive domain with NVRAM retained during copying and restores its saved definition on completion. Avoid manually redefining, starting or accessing its storage externally during snapshot operations.
 
-If creation or restoration is interrupted, VM Factory retains a transaction journal and any rollback images and blocks lifecycle changes until recovery. After resolving the reported cause (for example insufficient disk space or an image lock), use `vm_factory snapshot recover development` or `vm.recover_snapshots()`. Recovery rolls back an unfinished restore or reinstates the domain definition after a committed restore. If it cannot complete, preserve the snapshot directory and journal for inspection. See the [developer snapshot guide](docs/src/development/snapshots.rst) for the recorded phases and recovery behavior. Deletion is retryable using the same delete command. Destroy and explicit replacement remove every snapshot owned by the VM.
+If creation or restoration is interrupted, VM Factory retains a transaction journal and any rollback images and blocks lifecycle changes until recovery. After resolving the reported cause (for example insufficient disk space or an image lock), use `vmf snapshot recover development` or `vm.recover_snapshots()`. Recovery rolls back an unfinished restore or reinstates the domain definition after a committed restore. If it cannot complete, preserve the snapshot directory and journal for inspection. See the [developer snapshot guide](docs/src/development/snapshots.rst) for the recorded phases and recovery behavior. Deletion is retryable using the same delete command. Destroy and explicit replacement remove every snapshot owned by the VM.
 
 ### Manual snapshot acceptance test
 
@@ -239,32 +239,32 @@ On a disposable host VM, use a fresh name and data directory. Adjust `vmuser` if
 ```bash
 export VM_FACTORY_DATA_DIR="$(mktemp -d)"
 host_share="$(mktemp -d)"
-vm_factory create development
-vm_factory ssh development -- touch /tmp/example
-vm_factory share attach development "$host_share" --alias project
-vm_factory shutdown development --wait
-vm_factory snapshot create development pristine --description "Fresh installation"
-vm_factory start development
-vm_factory ssh development -- touch /home/vmuser/after-snapshot
-vm_factory ssh development -- touch /home/vmuser/workspace/project/host-change
-vm_factory shutdown development --wait
-vm_factory snapshot create development modified
-vm_factory snapshot list development
-vm_factory snapshot restore development pristine --yes
-vm_factory start development
-vm_factory ssh development -- test ! -e /home/vmuser/after-snapshot
-vm_factory ssh development -- test -f /home/vmuser/workspace/project/host-change
-vm_factory shutdown development --wait
-vm_factory snapshot restore development modified --yes
-vm_factory start development
-vm_factory ssh development -- test -f /home/vmuser/after-snapshot
-vm_factory ssh development -- test -f /home/vmuser/workspace/project/host-change
-vm_factory snapshot list development
-vm_factory shutdown development --wait
-vm_factory snapshot delete development pristine --yes
-vm_factory snapshot list development
-vm_factory destroy development --yes
-vm_factory snapshot list development
+vmf create development
+vmf ssh development -- touch /tmp/example
+vmf share attach development "$host_share" --alias project
+vmf shutdown development --wait
+vmf snapshot create development pristine --description "Fresh installation"
+vmf start development
+vmf ssh development -- touch /home/vmuser/after-snapshot
+vmf ssh development -- touch /home/vmuser/workspace/project/host-change
+vmf shutdown development --wait
+vmf snapshot create development modified
+vmf snapshot list development
+vmf snapshot restore development pristine --yes
+vmf start development
+vmf ssh development -- test ! -e /home/vmuser/after-snapshot
+vmf ssh development -- test -f /home/vmuser/workspace/project/host-change
+vmf shutdown development --wait
+vmf snapshot restore development modified --yes
+vmf start development
+vmf ssh development -- test -f /home/vmuser/after-snapshot
+vmf ssh development -- test -f /home/vmuser/workspace/project/host-change
+vmf snapshot list development
+vmf shutdown development --wait
+vmf snapshot delete development pristine --yes
+vmf snapshot list development
+vmf destroy development --yes
+vmf snapshot list development
 test -f "$host_share/host-change"
 test -z "$(find "$VM_FACTORY_DATA_DIR/vms/development/snapshots" -mindepth 1 -print -quit)"
 ```
@@ -288,18 +288,18 @@ On an Arch Linux KVM host with the prerequisites above, run these steps as a nor
 export VM_FACTORY_DATA_DIR="$(mktemp -d)"
 host_share="$(mktemp -d)"
 printf 'keep me\n' > "$host_share/sentinel.txt"
-vm_factory create vm-factory-smoke
-vm_factory status vm-factory-smoke
-vm_factory ssh vm-factory-smoke -- uname -a
-vm_factory share attach vm-factory-smoke "$host_share" --alias 'test share'
-vm_factory ssh vm-factory-smoke -- cat '/home/vmuser/workspace/test share/sentinel.txt'
-vm_factory share status vm-factory-smoke
-vm_factory share detach vm-factory-smoke 'test share'
+vmf create vm-factory-smoke
+vmf status vm-factory-smoke
+vmf ssh vm-factory-smoke -- uname -a
+vmf share attach vm-factory-smoke "$host_share" --alias 'test share'
+vmf ssh vm-factory-smoke -- cat '/home/vmuser/workspace/test share/sentinel.txt'
+vmf share status vm-factory-smoke
+vmf share detach vm-factory-smoke 'test share'
 test "$(cat "$host_share/sentinel.txt")" = 'keep me'
-vm_factory shutdown vm-factory-smoke --wait
-vm_factory start vm-factory-smoke
-vm_factory share attach vm-factory-smoke "$host_share" --alias 'test share'
-vm_factory destroy vm-factory-smoke --yes
+vmf shutdown vm-factory-smoke --wait
+vmf start vm-factory-smoke
+vmf share attach vm-factory-smoke "$host_share" --alias 'test share'
+vmf destroy vm-factory-smoke --yes
 test "$(cat "$host_share/sentinel.txt")" = 'keep me'
 ```
 
@@ -323,7 +323,7 @@ source venv/bin/activate.fish
 pip install -e '.[dev]'
 ```
 
-An editable installation makes the local source available to Python and installs the `vm_factory` CLI entry point. Changes to Python source take effect in subsequent invocations without reinstalling. Reinstall after changing project metadata, dependencies or entry points, or to refresh installed version metadata after changing Git revisions or tags.
+An editable installation makes the local source available to Python and installs the `vmf` and `virtual_machine_factory` CLI entry points. Changes to Python source take effect in subsequent invocations without reinstalling. Reinstall after changing project metadata, dependencies or entry points, or to refresh installed version metadata after changing Git revisions or tags.
 
 For a regular installation from source, run `pip install .`. Use `pip install -e .` for an editable installation with runtime dependencies only. Each optional dependency group can also be installed individually, for example `pip install -e '.[test]'`.
 

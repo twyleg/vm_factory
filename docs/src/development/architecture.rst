@@ -16,7 +16,9 @@ Xubuntu guest through SSH. The CLI and Python callers share the same
 Host components
 ---------------
 
-* :source:`vm_factory.main.Application` registers subcommands with
+* The ``vmf`` and ``virtual_machine_factory`` entry points and
+  ``python -m vm_factory`` all use :source:`vm_factory.main.main`.
+  :source:`vm_factory.main.Application` registers subcommands with
   ``SubcommandApplication``, strictly parses arguments and handles confirmation,
   formatting and exit codes. Help and version do not instantiate a VM.
 * :class:`vm_factory.VirtualMachineConfig` and :source:`vm_factory.settings.Settings`

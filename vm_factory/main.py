@@ -27,6 +27,7 @@ def print_status(status: VMStatus) -> None:
 class Application(SubcommandApplication):
     def __init__(self) -> None:
         super().__init__(application_name="vm_factory", version=__version__, shell_enabled=False)
+        self._arg_parser.prog = "vmf"
         self._arg_parser.description = "Create and manage disposable Xubuntu VMs"
         self._arg_parser.add_argument("-h", "--help", action="help")
         self._arg_parser.add_argument("-v", "--version", action="version", version=__version__)

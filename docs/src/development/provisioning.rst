@@ -9,7 +9,7 @@ the installed guest to finish initialization. A caller can wait again using
 
 .. code-block:: console
 
-   $ vm_factory create development --guest-package git --post-install-script examples/custom_guest.sh
+   $ vmf create development --guest-package git --post-install-script examples/custom_guest.sh
 
 Installation and first boot
 ---------------------------

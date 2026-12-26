@@ -8,10 +8,10 @@ operations as Python callers.
 
 .. code-block:: console
 
-   $ vm_factory list
-   $ vm_factory status development
-   $ vm_factory shutdown development --wait --timeout 120
-   $ vm_factory start development
+   $ vmf list
+   $ vmf status development
+   $ vmf shutdown development --wait --timeout 120
+   $ vmf start development
 
 .. activity-diagram:: lifecycle
 

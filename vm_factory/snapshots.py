@@ -134,7 +134,7 @@ class Snapshots:
         if identity is not None:
             journal = self._root(identity) / ".operation.json"
             if journal.exists() or journal.is_symlink():
-                raise SnapshotError(f"Incomplete snapshot operation. Run 'vm_factory snapshot recover {self.settings.name}' before continuing.")
+                raise SnapshotError(f"Incomplete snapshot operation. Run 'vmf snapshot recover {self.settings.name}' before continuing.")
 
     def _identity(self) -> Identity:
         identity = self.vm.identity()
@@ -492,7 +492,7 @@ class Snapshots:
                 self._finish(root, identity, read_record(path))
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
                 raise SnapshotError(
-                    f"Snapshot operation interrupted. Preserve the rollback files and run 'vm_factory snapshot recover {self.settings.name}'."
+                    f"Snapshot operation interrupted. Preserve the rollback files and run 'vmf snapshot recover {self.settings.name}'."
                 ) from exc
 
     def create(self, name: str, *, description: str | None = None) -> Snapshot:

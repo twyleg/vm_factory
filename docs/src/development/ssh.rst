@@ -5,8 +5,8 @@ SSH and remote commands
 
 .. code-block:: console
 
-   $ vm_factory ssh development
-   $ vm_factory ssh development -- uname -a
+   $ vmf ssh development
+   $ vmf ssh development -- uname -a
 
 .. code-block:: python
 

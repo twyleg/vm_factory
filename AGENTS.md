@@ -58,7 +58,7 @@ source venv/bin/activate.fish
 pip install -e '.[dev]'
 ```
 
-Keep package metadata and dependency declarations in `pyproject.toml`. The `dev` extra aggregates `test`, `lint`, `type` and `docs` with tox, build and Twine. Each extra is independently installable, for example `pip install -e '.[test]'`. Editable installations expose local Python source and the `vm_factory` CLI. Reinstall after metadata, dependency or entry point changes, and to refresh installed version metadata after Git revision or tag changes.
+Keep package metadata and dependency declarations in `pyproject.toml`. The `dev` extra aggregates `test`, `lint`, `type` and `docs` with tox, build and Twine. Each extra is independently installable, for example `pip install -e '.[test]'`. Editable installations expose local Python source and the `vmf` and `virtual_machine_factory` CLI commands. Reinstall after metadata, dependency or entry point changes, and to refresh installed version metadata after Git revision or tag changes.
 
 Keep Versioneer 0.29 as a build-time dependency, its configuration in `pyproject.toml` and the generated `vm_factory/_version.py` in the repository. Preserve Git archive support and embed the version in built distributions using the minimal `setup.py` integration.
 

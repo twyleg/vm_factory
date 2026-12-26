@@ -10,11 +10,11 @@ name, UTC creation time, optional description and allocated image size.
 
 .. code-block:: console
 
-   $ vm_factory shutdown development --wait
-   $ vm_factory snapshot create development pristine --description "Fresh installation"
-   $ vm_factory snapshot list development
-   $ vm_factory snapshot restore development pristine --yes
-   $ vm_factory snapshot delete development pristine --yes
+   $ vmf shutdown development --wait
+   $ vmf snapshot create development pristine --description "Fresh installation"
+   $ vmf snapshot list development
+   $ vmf snapshot restore development pristine --yes
+   $ vmf snapshot delete development pristine --yes
 
 The :class:`vm_factory.VirtualMachine` methods delegate to
 :source:`vm_factory.snapshots.Snapshots`. The CLI handles confirmations for
@@ -159,7 +159,7 @@ resolving disk space, image locks, sudo or libvirt failures, run the recovery co
 
 .. code-block:: console
 
-   $ vm_factory snapshot recover development
+   $ vmf snapshot recover development
 
 Use the original data directory and libvirt connection options, or
 :meth:`vm_factory.VirtualMachine.recover_snapshots`. A transient domain caused
