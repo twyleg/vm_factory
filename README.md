@@ -36,11 +36,11 @@ for status in list_machines():
     print(status.name, status.state)
 ```
 
-`create()` and `start()` return a `VMStatus` after the guest is ready. `shutdown()` requests graceful shutdown. Use `shutdown(wait=True, timeout=120)` to wait for confirmed power-off. A timeout raises an error and leaves the guest to shut down gracefully. `status()` returns name, domain state, IP (if available), user, per-VM data directory and snapshot count. `ip()` discovers a usable IPv4 address. `wait_ready(timeout=120)` checks SSH, cloud-init completion and the provisioning success marker.
+`create()` and `start()` return a `VMStatus` after the guest is ready. `shutdown()` requests graceful shutdown. Use `shutdown(wait=True, timeout=120)` to wait for confirmed power-off. The timeout includes forwarding cleanup and waiting for power-off after the graceful shutdown request. `status()` returns name, domain state, IP (if available), user, per-VM data directory, snapshot count and exposed, configured and active port counts. `ip()` discovers a usable IPv4 address. `wait_ready(timeout=120)` checks SSH, cloud-init completion and the provisioning success marker.
 
 `execute()` accepts an argument sequence, quotes it for the guest shell, and returns `ExecutionResult(stdout, stderr, returncode)`. Remote nonzero exits are returned. SSH transport errors have exit status 255. Optional `input` sends text to stdin and `timeout` bounds the remote command. `ssh()` opens an interactive shell with no arguments, or streams a command to the terminal and returns its exit status.
 
-Use `attach_share(path, alias=None)`, `share_status()` and `detach_share(alias_or_path)` for independent virtiofs shares. `destroy()` explicitly removes an owned domain, disk, snapshots and share records. `create(replace=True)` explicitly replaces a previous VM. Both validate ownership. The library raises exceptions on local failures, including `OwnershipError`, `GuestUnavailableError`, `ProvisioningError` and `CommandError`. A `Runner` may be injected for tests.
+Use `attach_share(path, alias=None)`, `share_status()` and `detach_share(alias_or_path)` for independent virtiofs shares. `destroy()` explicitly removes an owned domain, disk, snapshots, port configuration and share records. `create(replace=True)` explicitly replaces a previous VM. Both validate ownership. The library raises exceptions on local failures, including `OwnershipError`, `GuestUnavailableError`, `ProvisioningError` and `CommandError`. A `Runner` may be injected for tests.
 
 ## CLI
 
@@ -76,7 +76,7 @@ Settings are resolved in increasing precedence.
 2. The first `vm_factory_config.json` or `.vm_factory_config.json` in the current directory or home directory. Supply `--config PATH` (Python `config_path=Path(...)`) to select a JSON file explicitly.
 3. Guest settings from an explicitly selected local recipe, when present.
 4. Environment variables named `VM_FACTORY_<FIELD>` in uppercase, for example `VM_FACTORY_DATA_DIR`, `VM_FACTORY_LIBVIRT_URI`, `VM_FACTORY_READY_TIMEOUT`, `VM_FACTORY_GUEST_USER` and `VM_FACTORY_GUEST_PACKAGES` (space-separated package names).
-5. Explicit CLI options or non-None fields of `VirtualMachineConfig`.
+5. Explicit CLI options or non-None fields of `VirtualMachineConfig`. Port publishing options are accepted only from explicit CLI or Python inputs.
 
 The data root defaults to an existing local `.data` directory, otherwise `$XDG_DATA_HOME/vm-factory` or `~/.local/share/vm-factory`. Each name has a separate `vms/NAME/` directory, private state, lock, SSH key, known hosts, password, seed, disk and share records. The verified ISO cache is shared across VMs in the chosen root. The persisted identity fixes the libvirt URI and guest username for an existing VM. Explicit configuration conflicts fail, and the domain UUID and original disk inode are verified for every ownership-sensitive operation. Keep the data root stable while the domain exists.
 
@@ -117,7 +117,7 @@ For example, `recipe.json` can contain:
 }
 ```
 
-The supported fields are `memory_mb`, `vcpus`, `disk_size_gb`, `guest_user`, `xubuntu_series`, `timezone`, `locale`, `keyboard_layout`, `keyboard_variant`, `ready_timeout`, `install_timeout` and `guest_packages`. Unknown properties, including host paths, connection settings and VM names, are rejected. The configuration order above applies. With a recipe, mandatory packages and additional packages from the application configuration, recipe, environment and explicit options are combined in that order, with duplicates removed. Without a recipe, the highest-priority additional package list wins as before.
+The supported fields are `memory_mb`, `vcpus`, `disk_size_gb`, `guest_user`, `xubuntu_series`, `timezone`, `locale`, `keyboard_layout`, `keyboard_variant`, `ready_timeout`, `install_timeout`, `guest_packages` and [`exposed_ports`](#exposed-ports-in-recipes). Unknown properties, including host paths, connection settings and VM names, are rejected. The configuration order above applies. With a recipe, mandatory packages and additional packages from the application configuration, recipe, environment and explicit options are combined in that order, with duplicates removed. Without a recipe, the highest-priority additional package list wins as before.
 
 Create multiple independently owned VMs from the same recipe, optionally overriding individual settings:
 
@@ -192,6 +192,175 @@ vmf --data-dir "$data_dir" destroy recipe-smoke --yes
 ```
 
 Check for 4096 MiB RAM, 2 vCPUs and a 30 GiB disk, installed packages, the text `recipe smoke test` and a line count of one before and after restart. The guest should remain usable after the recipe is removed.
+
+## TCP port publishing
+
+VMs use libvirt's default NAT network. The hypervisor can reach the guest's
+private IPv4 address. To make a service reachable through the hypervisor,
+publish a TCP port explicitly:
+
+```bash
+vmf create development -p 8080:80 --publish 8443:443
+vmf port add worker-01 192.168.1.100:8765:8765
+vmf port add worker-02 192.168.1.100:8766:8765
+vmf port list worker-01
+vmf port remove worker-01 192.168.1.100:8765:8765
+```
+
+With the example hypervisor address, the two worker services are accessible
+at `192.168.1.100:8765` and `192.168.1.100:8766` if the host firewall
+allows incoming connections. Substitute the host's actual LAN address.
+
+The mapping syntax is `[HOST_IP:]HOST_PORT:GUEST_PORT[/tcp]`. Ports must be
+between 1 and 65535. IPv4 TCP is supported, including HTTP, HTTPS, WebSockets
+and SSH. Unlike Docker, an omitted host IP defaults to **127.0.0.1**.
+Specify the LAN IPv4 address explicitly or use `0.0.0.0` for all IPv4
+interfaces. Host addresses must be available locally. Host port conflicts
+(including wildcard listeners) fail instead of allocating a different port.
+
+### Exposed ports in recipes
+
+Recipes describe services independently of the host listener configuration.
+For example, create `my-recipe/recipe.json` containing:
+
+```json
+{
+    "guest_packages": ["curl"],
+    "exposed_ports": [
+        {"port": 8080, "description": "Web interface"},
+        {"port": 8765, "protocol": "tcp", "description": "Management API"}
+    ]
+}
+```
+
+Each declaration requires an integer `port`. The protocol defaults to
+`tcp` and the description to an empty string. Duplicate declarations,
+unknown properties and other protocols are rejected. Host-side publishing
+settings are not recipe properties.
+
+```bash
+# Record the declarations without publishing them.
+vmf create worker-01 --recipe ./my-recipe
+vmf port list worker-01
+
+# Explicitly publish all declarations on host loopback.
+vmf create worker-local --recipe ./my-recipe --publish-exposed
+
+# Publish on the LAN, override the management port, and add local SSH.
+vmf create worker-02 --recipe ./my-recipe \
+    --publish-exposed --publish-address 192.168.1.100 \
+    --publish 127.0.0.1:9000:8765 -p 2222:22
+```
+
+The last example publishes guest port 8080 at `192.168.1.100:8080`,
+guest port 8765 at `127.0.0.1:9000`, and guest SSH at
+`127.0.0.1:2222`. Generated mappings use matching host and guest ports;
+explicit mappings override generated mappings for the same guest port and
+protocol. Additional explicit mappings are included and identical mappings
+deduplicated before checking conflicts. `--publish-address` requires
+`--publish-exposed` and applies only to generated mappings.
+`--publish-exposed` requires at least one exposed declaration.
+
+### Python API
+
+```python
+from pathlib import Path
+from vm_factory import PortMapping, VirtualMachine, VirtualMachineConfig
+
+vm = VirtualMachine(
+    VirtualMachineConfig(
+        name="worker-01",
+        recipe=Path("my-recipe"),
+        publish_exposed=True,
+        publish_address="192.168.1.100",
+        published_ports=[PortMapping("127.0.0.1", 9000, 8765)],
+    )
+)
+vm.create()
+
+# Later, reopen the VM without the recipe.
+vm = VirtualMachine(VirtualMachineConfig(name="worker-01"))
+mapping = PortMapping.parse("2222:22")
+vm.add_port(mapping)
+for port in vm.list_ports():
+    print(port.guest_port, port.host_address, port.host_port, port.state, port.description)
+vm.remove_port(mapping)
+```
+
+### Runtime, persistence and host requirements
+
+Port list reports declared and published ports, the current guest IP,
+descriptions and observed `unpublished`, `inactive`, `active` or `failed`
+states. VM status includes exposed, configured and active port counts.
+The per-VM `state/ports.json` records declarations, desired mappings and
+pending removals under the VM UUID. Starting older VMs without this file
+requires no migration. The original recipe is no longer needed, and editing
+it does not change an existing VM. Snapshot restoration preserves port
+configuration.
+
+Running VMs can acquire or remove mappings immediately. Stopped VMs
+store desired mappings for their next start. Shutdown releases host ports,
+and start verifies the current guest address and restores desired mappings.
+A removal preserves the exposed declaration and is not recreated at restart.
+Destroy and explicit replacement clean up the old identity's listeners.
+
+Publishing requires the local `qemu:///system` connection, default NAT
+network, systemd, nftables, iproute2 and system Python 3.11+. On Arch:
+
+```bash
+sudo pacman -S --needed nftables iproute2 python systemd
+```
+
+These publishing dependencies are included in explicit creation-time
+`--install-host-packages` if publishing is requested. Ordinary VMs do not
+require additional publishing components. VM Factory uses sudo for transient
+systemd services, bind checks and isolated nftables traffic guards.
+
+A systemd-supervised, sandboxed asynchronous TCP relay binds each configured
+host endpoint and forwards to the verified guest NAT interface. The kernel
+guards restrict marked outbound connections to the guest's bridge, tap and
+MAC. The listener survives logout and is tied to the tap device, so a guest
+power-off stops it. Stale guard tables are reconciled on the next start
+or destruction. Host reboot removes transient resources; use
+`vmf start VM_NAME` after reboot or after external VM startup. In-place
+DHCP changes also require `vmf start` to reconcile; the guard prevents
+forwarding to a different guest in the interim.
+
+A userspace relay adds a TCP connection and copying overhead. The guest
+sees the host NAT-network address as the client. The relay does not provide
+encryption or authentication. Use HTTPS for applications handling sensitive
+credentials. The host firewall remains responsible for permitting incoming
+connections, and VM Factory's isolated guard tables must remain intact while
+forwarding is active. The guest application must listen on its NAT address
+or all guest interfaces; a service bound exclusively to guest `127.0.0.1`
+cannot be reached through publishing.
+
+### Troubleshooting and verification
+
+- Inspect `vmf port list VM_NAME` for failed or pending-removal diagnostics.
+  If service activation fails, check `journalctl -u UNIT` using the unit
+  named by the error. Check dependencies, sudo authorization and whether
+  the chosen address and port are free.
+- Verify that the guest application listens on the guest NAT address and
+  that the host firewall permits the host-side connection. An active
+  mapping indicates a ready forwarding listener, independent of application
+  readiness.
+- Resolve conflicts or unavailable addresses before retrying
+  `vmf start VM_NAME`. Failed activation retains the VM and its desired
+  configuration. Retrying removal or start finishes pending cleanup.
+- VM Factory reserves desired endpoints across VMs sharing a data root;
+  actual socket binds enforce availability across independent roots and
+  existing host applications.
+
+For a disposable-VM smoke test, run `python3 -m http.server 8765 --bind 0.0.0.0`
+inside a guest. Add the mapping using the LAN address, then curl the host
+endpoint from another machine. Verify access after logout, shut down the
+VM with `vmf shutdown VM_NAME --wait`, verify the host listener closes,
+then start the VM and repeat the request. Repeat with a different host port
+on a second guest. Remove one mapping and verify only its endpoint closes.
+For recipe-backed VMs, rename the recipe directory and repeat listing and
+restart. Test a WebSocket endpoint with a long-lived bidirectional session,
+then remove or restart the VM and verify reconnection after reactivation.
 
 ## Sharing
 

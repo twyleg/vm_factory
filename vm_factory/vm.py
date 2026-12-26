@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Unpack
 
+from vm_factory.port_config import PortMapping, PortStatus
+from vm_factory.ports import Ports
 from vm_factory.settings import Identity, OwnershipError, Settings, VirtualMachineConfig, configuration_values
 from vm_factory.shares import ShareStatus
 from vm_factory.snapshots import Snapshot, Snapshots
@@ -34,6 +36,9 @@ class VMStatus:
     guest_user: str
     data_dir: Path
     snapshot_count: int = 0
+    exposed_port_count: int = 0
+    configured_port_count: int = 0
+    active_port_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -156,12 +161,32 @@ class VirtualMachine:
             return max(0.001, deadline - time.monotonic())
 
         addresses = self.virsh("domifaddr", domain, "--source", "agent", readonly=True, capture=True, check=False, timeout=remaining())
-        for line in addresses.stdout.splitlines():
-            columns = line.split()
-            if len(columns) >= 4 and columns[2] == "ipv4":
-                if address := self._usable_ip(columns[3]):
-                    return address
+        reported: list[tuple[str, str]] = []
+        if addresses.returncode == 0:
+            mac = ""
+            for line in addresses.stdout.splitlines():
+                columns = line.split()
+                if len(columns) < 4:
+                    continue
+                if columns[1] != "-":
+                    mac = columns[1].lower()
+                if columns[2] == "ipv4" and (address := self._usable_ip(columns[3])):
+                    reported.append((mac, address))
+        if len(reported) == 1:
+            return reported[0][1]
         interfaces = self.virsh("domiflist", domain, readonly=True, capture=True, timeout=remaining())
+        if reported:
+            # A guest may report container bridges or other interfaces ahead
+            # of its NAT NIC. Prefer the managed network for SSH readiness.
+            default_macs = set()
+            for line in interfaces.stdout.splitlines():
+                columns = line.split()
+                if len(columns) >= 5 and columns[1:3] == ["network", "default"]:
+                    default_macs.add(columns[4].lower())
+            for mac, address in reported:
+                if mac in default_macs:
+                    return address
+            return reported[0][1]
         for line in interfaces.stdout.splitlines():
             columns = line.split()
             if len(columns) < 5 or columns[1] != "network":
@@ -250,11 +275,13 @@ class VirtualMachine:
             domain = self.require_domain(readonly=False)
             state = self.virsh("domstate", domain, readonly=True, capture=True).stdout.strip()
             if state == "shut off":
+                Ports(self).deactivate_all()
                 self.virsh("start", domain, capture=True)
             elif state != "running":
                 raise RuntimeError(f"Cannot start VM in state '{state}'")
             ip = self.wait_ready()
             Shares(self).restore(domain)
+            Ports(self).reconcile(domain)
             return self._status("running", ip)
 
     def shutdown(self, *, wait: bool = False, timeout: float = 120) -> None:
@@ -270,6 +297,7 @@ class VirtualMachine:
             try:
                 domain = self.require_domain(readonly=False, timeout=remaining())
                 state = self.virsh("domstate", domain, readonly=True, capture=True, timeout=remaining()).stdout.strip()
+                Ports(self).deactivate_all(deadline=deadline if wait else None)
                 if state == "shut off":
                     return
                 self.virsh("shutdown", domain, capture=True, timeout=remaining())
@@ -289,7 +317,20 @@ class VirtualMachine:
     def _status(self, state: str, ip: str | None) -> VMStatus:
         identity = self.identity()
         count = Snapshots(self).count(identity) if identity else 0
-        return VMStatus(self.settings.name, state, ip, self.settings.guest_user, self.settings.vm_dir, count)
+        ports = Ports(self)
+        configuration = ports.configuration()
+        statuses = ports.statuses(configuration, identity.uuid if identity and state != "undefined" else None, state, ip)
+        return VMStatus(
+            self.settings.name,
+            state,
+            ip,
+            self.settings.guest_user,
+            self.settings.vm_dir,
+            count,
+            len(configuration.exposed_ports),
+            len(configuration.published_ports),
+            sum(port.state == "active" for port in statuses),
+        )
 
     def status(self) -> VMStatus:
         domain = self.owned_domain()
@@ -331,7 +372,9 @@ class VirtualMachine:
         domain = self.owned_domain(readonly=False)
         disk_exists = self.check_disk(identity)
         if identity is None:
+            Ports(self).configuration()
             return
+        Ports(self).deactivate_all()
         if domain:
             if self.virsh("domstate", domain, readonly=True, capture=True).stdout.strip() != "shut off":
                 self.virsh("destroy", domain, capture=True)
@@ -352,13 +395,26 @@ class VirtualMachine:
             if self.check_disk(identity):
                 self.runner.run("sudo", "rm", "--", self.settings.disk_path, capture=True)
         Snapshots(self).cleanup(identity)
+        Ports(self).remove_configuration()
         self.settings.known_hosts.unlink(missing_ok=True)
         self.settings.identity_path.unlink()
 
     def destroy(self) -> None:
         """Remove the owned domain, disk, snapshots and share records, preserving host directories."""
-        with file_lock(self.settings.lock_path):
+        with file_lock(self.settings.lock_path), file_lock(self.settings.data_dir / "ports.lock"):
             self._destroy_locked()
+
+    def add_port(self, mapping: PortMapping) -> None:
+        """Persist a TCP mapping and activate it if the owned VM is running."""
+        Ports(self).add(mapping)
+
+    def list_ports(self) -> list[PortStatus]:
+        """Report declared and published ports with observed forwarding states."""
+        return Ports(self).list()
+
+    def remove_port(self, mapping: PortMapping) -> None:
+        """Stop and remove a TCP mapping, preserving exposed port metadata."""
+        Ports(self).remove(mapping)
 
     def attach_share(self, path: str | Path, alias: str | None = None) -> ShareStatus:
         from vm_factory.shares import Shares

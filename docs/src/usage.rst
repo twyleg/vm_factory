@@ -86,6 +86,90 @@ fields, validation and resource handling, and the README for a complete
 recipe and manual smoke test.
 
 
+TCP port publishing
+-------------------
+
+VMs use the default libvirt NAT network. The hypervisor can reach guest
+addresses, but a desktop on the LAN normally cannot. Publish a TCP service
+through a host IPv4 address with a systemd-supervised relay.
+
+A recipe may declare its services in ``recipe.json``:
+
+.. code-block:: json
+
+   {
+       "exposed_ports": [
+           {"port": 8765, "description": "Management interface"},
+           {"port": 8080, "protocol": "tcp", "description": "Web interface"}
+       ]
+   }
+
+The protocol defaults to TCP and the description to an empty string.
+Declarations are persisted upon creation, even when the recipe is subsequently
+changed or deleted. Publishing requires an explicit CLI or API operation.
+
+.. code-block:: console
+
+   $ vmf create worker-01 --recipe ./my-recipe
+   $ vmf port list worker-01
+   $ vmf port add worker-01 192.168.1.100:8765:8765
+   $ vmf create worker-02 --recipe ./my-recipe --publish-exposed --publish-address 192.168.1.100 -p 9000:8765 -p 2222:22
+   $ vmf port remove worker-02 9000:8765
+
+Use ``[HOST_IP:]HOST_PORT:GUEST_PORT[/tcp]``.
+Unlike Docker, omitted host addresses bind to ``127.0.0.1``.
+Specify a LAN address or ``0.0.0.0`` explicitly to allow network access.
+``--publish-exposed`` generates matching host and guest ports.
+``--publish-address`` affects generated mappings only and requires
+``--publish-exposed``. Explicit mappings for the same guest port override
+generated ones, and explicit mappings for other ports are also supported.
+Repeat ``--publish`` or ``-p`` for multiple mappings.
+
+.. code-block:: python
+
+   from pathlib import Path
+   from vm_factory import PortMapping, VirtualMachine, VirtualMachineConfig
+
+   config = VirtualMachineConfig(
+       "worker-03", recipe=Path("my-recipe"),
+       publish_exposed=True, publish_address="192.168.1.100",
+       published_ports=[PortMapping("127.0.0.1", 9001, 8765)],
+   )
+   vm = VirtualMachine(config)
+   vm.create()
+
+   mapping = PortMapping.parse("2223:22")
+   vm.add_port(mapping)
+   for port in vm.list_ports():
+       print(port)
+   vm.remove_port(mapping)
+
+Port list reports guest IP, descriptions and actual forwarding state.
+Status summarizes exposed, configured and active mappings. A stopped VM
+retains its configuration, and start reactivates mappings. Guest power-off
+stops listeners independently of the terminal. Use ``vmf start`` after
+external startup, host reboot or an in-place DHCP change to reconcile.
+Removing a mapping preserves a recipe declaration and does not recreate
+the removed mapping at restart.
+
+Publishing requires the local system libvirt connection, systemd, nftables,
+iproute2 and system Python. On Arch install these explicitly with
+``sudo pacman -S --needed nftables iproute2 python systemd`` or use
+``--install-host-packages`` at VM creation. Sudo is needed for transient
+services and their isolated traffic guards. The existing firewall must allow
+connections to the chosen host address and port. The relay does not open the
+firewall. Applications must listen on the guest NAT address or all guest
+interfaces; a guest loopback-only listener cannot be reached this way.
+
+The relay transports TCP, including HTTP, HTTPS, WebSockets and SSH. It
+provides no encryption or authentication. Use HTTPS for sensitive credentials.
+The guest sees the host NAT-network address as the client. A failed
+activation leaves the VM available for inspection. Check the error and
+systemd journal, confirm the guest application is listening and the host
+port is free, and run ``vmf start`` to retry. See :ref:`ports` for state
+and backend details.
+
+
 Offline recovery points
 -----------------------
 

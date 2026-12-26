@@ -4,16 +4,24 @@
     ".svg": "c5862002289b4e5b1fb8574edc52bd59e61c8bfa1f2394ac6e6d0b2e0cbda1b3"
   },
   "create": {
-    ".drawio": "c26eeeb8b25f29b6c29790a6aaf4030b21c36b95e75b945e88908163c0440dff",
-    ".svg": "3729529571e8a04beaa5e94b669eff11f80ac7a693fe5ea946a94ac4e9c6c06f"
+    ".drawio": "296ee02eb623c4294f72a6e98eadd7b1e29e10be0d856b4f8f4e8a73b02146f8",
+    ".svg": "7cdc1842c4ed4ec69818debd2e67dd1eb97490fee8700427b97b15ee5bb7c913"
   },
   "destruction": {
-    ".drawio": "d7f8f0197480a7aaa5cedb771354499fbe94939474b3eaa07271a0c6c586390d",
-    ".svg": "d58c8f1283d57d94b52c3a1feef4fbe6e7688f1ab0fcd7d8c8ddf8321ec203ca"
+    ".drawio": "f4e135818dceded36a7dd32e4570d14dce12399cd0f8a95f633b016c7b9af030",
+    ".svg": "4a0dfed289b058927f24779803fc2ad9df93908b413daad0e2271dd5516fc89e"
   },
   "lifecycle": {
-    ".drawio": "96bd02a91bf17a42ca7966540240dc907d777824376e4834268768c7ed98cd16",
-    ".svg": "3dacb6379b92eac9cd0b9ea888041f9de3df5ee8dbb6b94d30ec0f4def9e1e59"
+    ".drawio": "e3f74db63e9be3353005555e144c941851857c518a1c71b206d75c2af7c046f8",
+    ".svg": "0eb128fd57d0f774291e847152a6570512d7e45fc4dcdce7dbd2047eca2cfd15"
+  },
+  "port-resolution": {
+    ".drawio": "6feb31b098cb828005d3a7e6edc7b439a65b07ba8adc2a8b4c6bba92c32cf9c9",
+    ".svg": "9a6d812100b6fff116d98705c9caf67b9d497833dee2ec67397cce3ee6a3ca49"
+  },
+  "port-runtime": {
+    ".drawio": "4bdba7432e0db112dfda5988d20ebf9501bcf62ba2d7ece4fa5fb7f1dfe966b7",
+    ".svg": "28a9a61b26e8949c4b6b8038e3bed9d3efc3a498db0957367f3353f80955c795"
   },
   "provisioning": {
     ".drawio": "affe5b0491d9292773dccf1aef2cbb7d8ca95b2ca2083cd0caaa65504bd1f03e",
@@ -24,8 +32,8 @@
     ".svg": "ecf1d762d74fb1c69e6bc76b6f02ce95f6e6646bd4665125bacaa503b97963c1"
   },
   "recipes": {
-    ".drawio": "82e52fa8904b15d8b970149b8a37e3c3c5f8772645ddadb1a315cf8f432b0c98",
-    ".svg": "7cb083b8469a5fe6810ddd2091cfe81220cb9dcb5787c76d65a7b4d8fb018d5c"
+    ".drawio": "5147d83f26b7b06dafa909d790c33d00fb275757a2ba750ca3c0e44a842298fb",
+    ".svg": "9d222cfc68991c2f798e9e947f436cad71047653d4a6a68004d4d9c9a4d9bae2"
   },
   "share-detach": {
     ".drawio": "f8472a3e905d69177cb00faed5b8c80614951b484e1816cbd36c3d4562bd4355",
@@ -52,8 +60,8 @@
     ".svg": "b34cbe179879eb6a6a7830353b52345bd46f50614e7c0c0f789d8f967e43c328"
   },
   "snapshot-restore": {
-    ".drawio": "bc48e5170013837c9dd3d9d06bc92fb471a854fa90e6b444b6c2d821a6f6fcc3",
-    ".svg": "a5dc0ee7886174a3202c1388fc40a0c3691d1cf698917252a20ef41512a5af53"
+    ".drawio": "0d01f997d890aec3ca11da0f03079a9a8128123aa97bbff3bae129ea93ff2213",
+    ".svg": "4b6940ee057b152db5d7a3f6476d2df2b724734094a6cb466d05bfaba366b629"
   },
   "ssh": {
     ".drawio": "b16913d809d5f4aac83b1c46d0ffa2f0003b9dc31c692ec2d65c90229c5ed487",

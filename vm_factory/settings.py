@@ -15,6 +15,7 @@ from typing import Any
 
 import jsonschema
 
+from vm_factory.port_config import PortConfiguration, PortMapping
 from vm_factory.recipe import Recipe
 
 RESOURCE_DIR = Path(__file__).parent / "resources"
@@ -45,6 +46,9 @@ class VirtualMachineConfig:
     guest_packages: Sequence[str] | None = None
     post_install_script: Path | str | None = None
     recipe: Path | str | None = None
+    publish_exposed: bool = False
+    publish_address: str | None = None
+    published_ports: Sequence[PortMapping] = ()
 
 
 def default_data_dir(environ: Mapping[str, str]) -> Path:
@@ -74,6 +78,8 @@ def validate_config(values: Any, path: Path, *, properties: frozenset[str] | Non
     schema = json.loads((RESOURCE_DIR / "application_config_schema.json").read_text())
     if properties is not None:
         schema["properties"] = {key: value for key, value in schema["properties"].items() if key in properties}
+    else:
+        del schema["properties"]["exposed_ports"]
     try:
         jsonschema.validate(values, schema)
     except jsonschema.ValidationError as exc:
@@ -120,11 +126,11 @@ def configuration_values(
     env = os.environ if environ is None else environ
     layers = [read_config(config_path)]
     if recipe is not None:
-        layers.append(recipe.values)
+        layers.append({key: value for key, value in recipe.values.items() if key != "exposed_ports"})
     environment: dict[str, Any] = {}
     for field in fields(VirtualMachineConfig):
         key = "VM_FACTORY_" + field.name.upper()
-        if key in env and field.name not in ("name", "recipe"):
+        if key in env and field.name not in ("name", "recipe", "publish_exposed", "publish_address", "published_ports"):
             environment[field.name] = shlex.split(env[key]) if field.name == "guest_packages" else env[key]
     layers.append(environment)
     layers.append({key: value for key, value in overrides.items() if value is not None})
@@ -208,6 +214,7 @@ class Settings:
     guest_packages: tuple[str, ...] = ()
     post_install_script: Path | None = None
     recipe: Recipe | None = field(default=None, repr=False)
+    ports: PortConfiguration = field(default_factory=PortConfiguration)
 
     @classmethod
     def load(cls, config: VirtualMachineConfig, *, config_path: Path | None = None, environ: Mapping[str, str] | None = None) -> Settings:
@@ -215,7 +222,9 @@ class Settings:
             raise ValueError("VM name must contain 1–63 letters, digits, dots, underscores or hyphens, starting with a letter or digit")
         recipe = Recipe.load(config.recipe) if config.recipe is not None else None
         overrides = asdict(config)
-        del overrides["recipe"]
+        for key in ("recipe", "publish_exposed", "publish_address", "published_ports"):
+            del overrides[key]
+        ports = PortConfiguration.resolve(recipe.exposed_ports if recipe else (), config.published_ports, config.publish_exposed, config.publish_address)
         values = configuration_values(overrides, config_path=config_path, environ=environ, recipe=recipe)
         if recipe is not None and recipe.has_setup and values.get("post_install_script") is not None:
             raise ValueError(f"Recipe {recipe.path} contains setup.sh and conflicts with post_install_script")
@@ -236,7 +245,7 @@ class Settings:
                 if key in values and values[key] != value:
                     raise OwnershipError(f"{key} conflicts with the persisted identity of '{config.name}'")
                 values[key] = value
-        result = cls(**values, recipe=recipe)
+        result = cls(**values, recipe=recipe, ports=ports)
         validate_guest_user(result.guest_user)
         validate_xubuntu_series(result.xubuntu_series)
         if not result.libvirt_uri or not isinstance(result.libvirt_uri, str):

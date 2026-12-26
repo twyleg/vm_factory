@@ -29,6 +29,7 @@ to the following properties:
 * ``guest_user``, ``xubuntu_series``
 * ``timezone``, ``locale``, ``keyboard_layout``, ``keyboard_variant``
 * ``ready_timeout``, ``install_timeout``, ``guest_packages``
+* ``exposed_ports`` (optional TCP service declarations with descriptions)
 
 An empty object is valid. Host configuration, VM names and unknown properties
 are rejected, even if a higher-priority override would otherwise supersede an
@@ -50,7 +51,9 @@ the library merges package lists and rejects a recipe setup script together
 with an effective standalone post-install script. Existing ownership checks
 still apply to the effective guest user and libvirt URI. Input errors happen
 before the CLI confirmation or any replacement of an existing VM and its
-snapshots.
+snapshots. Exposed declarations are copied into the new VM state. The caller
+must explicitly publish ports, and explicit mappings override generated
+ones. See :ref:`ports`.
 
 Guest provisioning
 ------------------

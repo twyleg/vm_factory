@@ -30,6 +30,8 @@ execute() requires a nonempty argument sequence.
 
 :source:`vm_factory.vm.VirtualMachine.ip` first validates the domain.
 It takes an address from the guest agent or a matching DHCP lease.
+When the agent reports multiple IPv4 addresses, the address on the default
+NAT interface takes precedence for SSH connectivity.
 :source:`vm_factory.vm.VirtualMachine._ssh` checks the dedicated key and
 known-hosts paths for unsafe files/symlinks and selects the persisted guest
 user. It disables host SSH config and global known hosts, uses

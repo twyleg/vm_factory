@@ -18,6 +18,7 @@ represent decisions. Red boxes identify rejected or failed paths.
    lifecycle
    ssh
    sharing
+   ports
    destruction
    snapshots
    documentation

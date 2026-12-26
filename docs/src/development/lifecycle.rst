@@ -16,7 +16,8 @@ operations as Python callers.
 .. activity-diagram:: lifecycle
 
    Start validates ownership, boots a shut-off domain if necessary, waits for
-   readiness and restores shares. Status observes the domain, optional IP and snapshot count.
+   readiness and restores shares and TCP publishing. Status observes the domain,
+   optional IP, snapshot count and forwarding state.
    Shutdown optionally waits for power-off.
 
 Start
@@ -24,11 +25,12 @@ Start
 
 :meth:`vm_factory.VirtualMachine.start` takes the per-VM lock, requires a
 matching owned domain and reads ``domstate``. It issues ``virsh start``
-for ``shut off``, accepts ``running``, and rejects other states such as
+for ``shut off`` after clearing stale forwarding resources, accepts ``running``, and rejects other states such as
 paused. The guest must pass :ref:`readiness checks <provisioning>`;
 :source:`vm_factory.shares.Shares.restore` then reconciles each share unless
 its record has pending detach. A share restoration error propagates even
-if the VM is already running. A successful call returns a running
+if the VM is already running. :source:`vm_factory.ports.Ports.reconcile`
+then verifies the current guest address and activates desired mappings. A successful call returns a running
 :class:`vm_factory.VMStatus`.
 
 Status and shutdown
@@ -50,18 +52,21 @@ conflicts and failed checked queries cause the listing to fail with an error.
 libvirt queries. No domain yields state ``undefined``. A running domain
 triggers IP discovery, and an unavailable IP alone yields ``None``.
 Ownership conflicts or failed checked queries propagate to the caller.
-Status observes the domain and published snapshot directories without taking
+Status observes the domain, published snapshot directories and port state without taking
 the mutation lock. Explicit snapshot listing validates metadata under the lock.
 An incomplete snapshot transaction blocks lifecycle operations until recovery.
 
 :meth:`vm_factory.VirtualMachine.shutdown` takes the lock and validates
-the domain, then issues ``virsh shutdown`` unless already shut off. This
-requests graceful shutdown and returns by default. With ``wait=True`` or
-``--wait``, the same lock covers a bounded poll of ``domstate`` until
-``shut off``. The timeout defaults to 120 seconds and raises
+the domain, deactivates TCP forwarding, then issues ``virsh shutdown`` unless
+already shut off. This requests graceful shutdown and returns by default.
+With ``wait=True`` or ``--wait``, the same deadline covers forwarding
+cleanup and a bounded poll of ``domstate`` until ``shut off``.
+The timeout defaults to 120 seconds and raises
 :class:`vm_factory.GuestUnavailableError` without forcing power-off. The VM disk, credentials and share records persist across
 shutdown and restart. Share devices are live attachments and are restored
-by VM Factory after restart.
+by VM Factory after restart. Desired ports and exposed declarations also
+persist. The systemd tap dependency deactivates listeners following
+guest-initiated shutdown. See :ref:`ports`.
 
 Tests
 -----

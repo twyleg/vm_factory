@@ -2,6 +2,8 @@
 """Create and manage disposable Xubuntu virtual machines."""
 
 from vm_factory import _version
+from vm_factory.port_config import ExposedPort, PortMapping, PortStatus
+from vm_factory.ports import PortError
 from vm_factory.settings import OwnershipError, VirtualMachineConfig
 from vm_factory.shares import ShareStatus
 from vm_factory.snapshots import Snapshot, SnapshotError
@@ -15,6 +17,10 @@ __all__ = [
     "VirtualMachine",
     "VirtualMachineConfig",
     "VMStatus",
+    "ExposedPort",
+    "PortMapping",
+    "PortStatus",
+    "PortError",
     "list_machines",
     "ExecutionResult",
     "ShareStatus",

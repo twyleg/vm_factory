@@ -28,7 +28,7 @@ merges settings in increasing precedence.
    directory, then home. :source:`vm_factory.settings.read_config` validates
    against the bundled JSON schema.
 3. Guest settings from an explicitly selected local recipe (see :ref:`recipes`).
-4. ``VM_FACTORY_<FIELD>`` environment variables (uppercase, except name and recipe).
+4. ``VM_FACTORY_<FIELD>`` environment variables (uppercase, except name, recipe and port publishing inputs).
    Guest package names are parsed with shell-style quoting.
 5. Non-None :class:`vm_factory.VirtualMachineConfig` values, including the
    values populated by the CLI. The VM name comes from this input.
@@ -65,6 +65,7 @@ The following example uses the name ``development``. See
 
    DATA_DIR/
    ├── network.lock
+   ├── ports.lock
    ├── iso/
    │   ├── download.lock
    │   └── xubuntu-...-minimal-amd64.iso
@@ -81,6 +82,7 @@ The following example uses the name ``development``. See
            └── state/
                ├── vm.lock
                ├── vm.json
+               ├── ports.json
                ├── id_ed25519
                ├── id_ed25519.pub
                ├── known_hosts
@@ -95,6 +97,13 @@ The following example uses the name ``development``. See
 ``vm.json``
    The UUID, URI, guest user and disk device/inode. Saved atomically before
    provisioning side effects and retained until cleanup succeeds.
+
+``ports.json``
+   Optional UUID-scoped exposed ports, desired TCP mappings and pending
+   removals, atomically updated under the VM lock. Older VMs without this
+   file have no declarations or mappings. The data-root port lock protects
+   reservations across VMs. Active forwarding is observed independently.
+   See :ref:`ports`.
 
 ``images/development.qcow2``
    The exclusively reserved VM disk. Its inode is recorded before formatting.
