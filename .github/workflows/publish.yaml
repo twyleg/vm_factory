@@ -47,7 +47,7 @@ jobs:
 
           for path, parse in [(wheel, parse_wheel_filename), (sdist, parse_sdist_filename)]:
               name, version, *_ = parse(path.name)
-              if name != "agent-worker-service" or version.local or str(version) != tag:
+              if name != "vm-factory" or version.local or str(version) != tag:
                   raise SystemExit(f"Unexpected distribution {path.name} for release {tag}")
           PY
 

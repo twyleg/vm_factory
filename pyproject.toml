@@ -26,7 +26,8 @@ dependencies = [
 Repository = "https://github.com/twyleg/vm_factory"
 
 [project.scripts]
-vm_factory = "vm_factory.main:main"
+virtual_machine_factory = "vm_factory.main:main"
+vmf = "vm_factory.main:main"
 
 [project.optional-dependencies]
 test = ["pytest>=8.3,<10"]
